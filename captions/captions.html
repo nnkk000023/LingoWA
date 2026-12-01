@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LingoWA · 通话字幕</title>
+  <link rel="stylesheet" href="captions.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <span class="eyebrow">LINGOWA / LIVE CAPTIONS</span>
+        <h1>听见彼此，读懂每一句。</h1>
+        <p>WhatsApp 网页版通话实时双语字幕</p>
+      </div>
+      <span id="status" role="status">未开始</span>
+    </header>
+
+    <section class="setup">
+      <div class="languages">
+        <label>我说的语言
+          <select id="mine">
+            <option value="zh-CN" selected>中文（普通话）</option>
+            <option value="zh-TW">中文（台湾）</option>
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="en-IN">English (India)</option>
+            <option value="es-ES">Español (España)</option>
+            <option value="es-MX">Español (Latinoamérica)</option>
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="pt-PT">Português (Portugal)</option>
+            <option value="fr-FR">Français</option>
+            <option value="de-DE">Deutsch</option>
+            <option value="it-IT">Italiano</option>
+            <option value="nl-NL">Nederlands</option>
+            <option value="pl-PL">Polski</option>
+            <option value="ru-RU">Русский</option>
+            <option value="uk-UA">Українська</option>
+            <option value="tr-TR">Türkçe</option>
+            <option value="ar-SA">العربية (السعودية)</option>
+            <option value="ar-AE">العربية (الإمارات)</option>
+            <option value="fa-IR">فارسی</option>
+            <option value="ur-PK">اردو</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="bn-BD">বাংলা</option>
+            <option value="id-ID">Bahasa Indonesia</option>
+            <option value="ms-MY">Bahasa Melayu</option>
+            <option value="vi-VN">Tiếng Việt</option>
+            <option value="th-TH">ไทย</option>
+            <option value="fil-PH">Filipino</option>
+            <option value="ja-JP">日本語</option>
+            <option value="ko-KR">한국어</option>
+            <option value="he-IL">עברית</option>
+            <option value="sw-KE">Kiswahili</option>
+          </select>
+        </label>
+        <span aria-hidden="true">⇄</span>
+        <label>客户说的语言
+          <select id="theirs">
+            <option value="zh-CN">中文（普通话）</option>
+            <option value="zh-TW">中文（台湾）</option>
+            <option value="en-US" selected>English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="en-IN">English (India)</option>
+            <option value="es-ES">Español (España)</option>
+            <option value="es-MX">Español (Latinoamérica)</option>
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="pt-PT">Português (Portugal)</option>
+            <option value="fr-FR">Français</option>
+            <option value="de-DE">Deutsch</option>
+            <option value="it-IT">Italiano</option>
+            <option value="nl-NL">Nederlands</option>
+            <option value="pl-PL">Polski</option>
+            <option value="ru-RU">Русский</option>
+            <option value="uk-UA">Українська</option>
+            <option value="tr-TR">Türkçe</option>
+            <option value="ar-SA">العربية (السعودية)</option>
+            <option value="ar-AE">العربية (الإمارات)</option>
+            <option value="fa-IR">فارسی</option>
+            <option value="ur-PK">اردو</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="bn-BD">বাংলা</option>
+            <option value="id-ID">Bahasa Indonesia</option>
+            <option value="ms-MY">Bahasa Melayu</option>
+            <option value="vi-VN">Tiếng Việt</option>
+            <option value="th-TH">ไทย</option>
+            <option value="fil-PH">Filipino</option>
+            <option value="ja-JP">日本語</option>
+            <option value="ko-KR">한국어</option>
+            <option value="he-IL">עברית</option>
+            <option value="sw-KE">Kiswahili</option>
+          </select>
+        </label>
+      </div>
+      <label class="mode">识别方式
+        <select id="mode">
+          <option value="remote" selected>只识别客户的话（推荐）</option>
+          <option value="both">双向：客户和我轮流识别</option>
+        </select>
+      </label>
+      <ol class="steps">
+        <li>先在 WhatsApp 网页版里<strong>接通语音通话</strong>。</li>
+        <li>点“开始字幕”，会自动接入通话声音，<strong>不需要耳机</strong>。</li>
+        <li>客户说话时，下方实时显示原文和译文。</li>
+      </ol>
+      <p class="small">如果没能自动接入，会弹出共享窗口：选择当前标签页并打开“同时共享标签页音频”即可。手机或 WhatsApp 桌面客户端里的通话无法识别；识别语言要和客户实际说的语言一致。</p>
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        我已告知通话对方：通话声音会交给 Chrome 语音识别服务转成文字，文字会交给当前翻译服务。字幕只在本机显示，不发给客户，不保存录音。
+      </label>
+      <div class="actions">
+        <button id="start">开始字幕</button>
+        <button id="stop" disabled>停止</button>
+        <button id="export">导出记录</button>
+        <button id="clear">清空</button>
+      </div>
+      <p id="notice" role="alert">需要 Chrome 135 或更新版本，并能访问 Google 语音识别服务。</p>
+    </section>
+
+    <section class="columns">
+      <article>
+        <h2><span class="dot"></span>客户 → 我</h2>
+        <div class="level" aria-hidden="true"><span id="remote-level"></span></div>
+        <p id="remote-live" class="interim" aria-live="polite"></p>
+        <div id="remote" role="log" aria-live="polite"><p class="empty">等待客户讲话</p></div>
+      </article>
+      <article>
+        <h2><span class="dot local"></span>我 → 客户</h2>
+        <div class="level" aria-hidden="true"><span id="local-level"></span></div>
+        <p class="hint">仅双向模式显示，只供本机查看</p>
+        <p id="local-live" class="interim" aria-live="polite"></p>
+        <div id="local" role="log" aria-live="polite"><p class="empty">等待我讲话</p></div>
+      </article>
+    </section>
+
+    <footer>关闭面板或点击停止即释放音频。导出前请核对价格、数量和交期。</footer>
+  </main>
+  <script src="engine.js"></script>
+  <script src="captions.js"></script>
+</body>
+</html>

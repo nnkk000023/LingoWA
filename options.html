@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LingoWA 设置</title>
+    <link rel="stylesheet" href="options.css">
+</head>
+<body>
+
+<header class="app-header">
+    <div class="header-inner">
+        <div class="header-brand">
+            <img src="icons/icon48.png" alt="LingoWA">
+            <h1>LingoWA 设置</h1>
+            <span class="version-badge" id="headerVersion">v3.0.0</span>
+        </div>
+        <div class="header-actions">
+            <span class="autosave-pill" id="autoSaveToast" role="status" aria-live="polite">✓ 已保存</span>
+            <select id="uiLang" aria-label="界面语言" style="min-width:118px;">
+                <option value="zh-CN" selected>简体中文</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+    </div>
+</header>
+
+<div class="page-shell">
+    <nav class="side-nav" aria-label="设置导航">
+        <a href="#sec-translation" class="nav-item active" data-nav="sec-translation">翻译引擎与语言</a>
+        <a href="#sec-voice" class="nav-item" data-nav="sec-voice">语音消息转文字</a>
+        <a href="#sec-display" class="nav-item" data-nav="sec-display">显示与交互</a>
+        <a href="#sec-perf" class="nav-item" data-nav="sec-perf">性能与 Token 优化</a>
+        <a href="#sec-backup" class="nav-item" data-nav="sec-backup">客户联系人备份</a>
+    </nav>
+
+    <main class="main-col">
+        <!-- 1. Translation Settings -->
+        <section class="card" id="sec-translation">
+            <div class="card-title">翻译引擎与语言</div>
+
+            <div class="form-group">
+                <span class="form-label">翻译引擎</span>
+                <select id="engine">
+                    <option value="google">Google 翻译（免费）</option>
+                    <option value="deepseek">DeepSeek AI</option>
+                    <option value="deepl">DeepL</option>
+                </select>
+            </div>
+
+            <!-- DeepSeek 本地密钥 -->
+            <div id="deepseekKeyBlock" class="key-block">
+                <div class="key-head">
+                    <span class="form-label">
+                        DeepSeek API Key
+                        <small>用自己的密钥直连 DeepSeek；密钥只保存在本机</small>
+                    </span>
+                    <span class="sub-status expired" id="deepseekKeyState">未配置</span>
+                </div>
+                <div class="key-row">
+                    <input type="password" id="deepseekApiKey" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false" aria-label="DeepSeek API Key">
+                    <button type="button" class="btn btn-outline" id="deepseekRevealBtn">显示</button>
+                    <button type="button" class="btn btn-outline" id="deepseekClearBtn">清除</button>
+                </div>
+                <div class="key-row">
+                    <select id="deepseekModel" aria-label="DeepSeek 模型">
+                        <option value="deepseek-chat">deepseek-chat · V3（推荐，速度快）</option>
+                        <option value="deepseek-reasoner">deepseek-reasoner · R1（更慢、更贵）</option>
+                    </select>
+                    <button type="button" class="btn btn-primary" id="deepseekTestBtn">测试并保存</button>
+                </div>
+                <p class="card-desc" style="margin:10px 0 0;">
+                    密钥写入 <code>chrome.storage.local</code>，只存在当前浏览器本机存储中，不随 Chrome 账号同步，直连 DeepSeek 官方接口。申请密钥：<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com/api_keys</a>
+                </p>
+                <div class="msg" id="deepseekMsg" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="form-group" id="deeplKeyRow" style="display:none;">
+                <span class="form-label">
+                    DeepL API Key
+                    <small>使用 DeepL 时需要填写</small>
+                </span>
+                <input type="text" id="deeplApiKey" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx">
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    源语言
+                    <small>接收消息的原始语言</small>
+                </span>
+                <select id="sourceLang">
+                    <option value="auto">自动检测</option>
+                    <option value="en">English</option>
+                    <option value="zh-CN">简体中文</option>
+                    <option value="zh-TW">繁體中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="ru">Русский</option>
+                    <option value="pt">Português</option>
+                    <option value="ar">العربية</option>
+                    <option value="it">Italiano</option>
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="th">ไทย</option>
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="ms">Bahasa Melayu</option>
+                    <option value="tr">Türkçe</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="pl">Polski</option>
+                    <option value="uk">Українська</option>
+                    <option value="nl">Nederlands</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    目标语言
+                    <small>接收消息翻译成什么语言</small>
+                </span>
+                <select id="targetLang">
+                    <option value="zh-CN">简体中文</option>
+                    <option value="zh-TW">繁體中文</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="ru">Русский</option>
+                    <option value="pt">Português</option>
+                    <option value="ar">العربية</option>
+                    <option value="it">Italiano</option>
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="th">ไทย</option>
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="ms">Bahasa Melayu</option>
+                    <option value="tr">Türkçe</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="pl">Polski</option>
+                    <option value="uk">Українська</option>
+                    <option value="nl">Nederlands</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    发送翻译语言
+                    <small>输入框文字翻译成什么语言发送</small>
+                </span>
+                <select id="outboundLang">
+                    <option value="en">English</option>
+                    <option value="zh-CN">简体中文</option>
+                    <option value="zh-TW">繁體中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="ru">Русский</option>
+                    <option value="pt">Português</option>
+                    <option value="ar">العربية</option>
+                    <option value="it">Italiano</option>
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="th">ไทย</option>
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="ms">Bahasa Melayu</option>
+                    <option value="tr">Türkçe</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="pl">Polski</option>
+                    <option value="uk">Українська</option>
+                    <option value="nl">Nederlands</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    翻译关联上下文（AI 引擎）
+                    <small>使用 DeepSeek AI 时附带最近 4 条聊天记录作为语境，显著提升代词、报价与业务术语的翻译准确率（会略增输入 Token）</small>
+                </span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="contextAwareTranslation">
+                    <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    翻译我发送的消息
+                    <small>默认关闭：自己写的内容通常不必再翻回来，关闭后可少发近一半请求</small>
+                </span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="translateOwnMessages">
+                    <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 2. Voice Message Transcription Settings -->
+        <section class="card" id="sec-voice">
+            <div class="card-title">语音消息转文字设置</div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    自动转文字并翻译
+                    <small>收到客户新语音时自动转文字并翻译（未配置密钥时需手动点击识别）</small>
+                </span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoTranscribeVoice">
+                    <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">语音识别服务</span>
+                <select id="sttProvider">
+                    <option value="groq">Groq Whisper（免费额度高、极速识别，推荐）</option>
+                    <option value="siliconflow">硅基流动 SenseVoice（国内直连，免代理）</option>
+                    <option value="openai">OpenAI Whisper</option>
+                    <option value="custom">自定义 OpenAI 兼容接口</option>
+                    <option value="browser">浏览器内置识别（免密钥，需 Chrome 135+）</option>
+                </select>
+            </div>
+
+            <div id="sttKeyBlock" class="key-block">
+                <div class="key-head">
+                    <span class="form-label">
+                        语音识别 API Key
+                        <small>密钥仅保存在本机浏览器，直连所选语音识别服务</small>
+                    </span>
+                    <span class="sub-status expired" id="sttKeyState">未配置</span>
+                </div>
+                <div class="key-row" id="sttUrlRow" style="display:none;">
+                    <input type="text" id="sttApiUrl" placeholder="https://your-host/v1/audio/transcriptions" autocomplete="off" spellcheck="false" aria-label="接口地址 (URL)">
+                </div>
+                <div class="key-row">
+                    <input type="password" id="sttApiKey" placeholder="输入对应服务的 API Key" autocomplete="off" spellcheck="false" aria-label="语音识别 API Key">
+                    <button type="button" class="btn btn-outline" id="sttRevealBtn">显示</button>
+                    <button type="button" class="btn btn-outline" id="sttClearBtn">清除</button>
+                </div>
+                <div class="key-row">
+                    <input type="text" id="sttModel" placeholder="whisper-large-v3-turbo" autocomplete="off" spellcheck="false" aria-label="识别模型">
+                    <button type="button" class="btn btn-primary" id="sttTestBtn">测试并保存</button>
+                </div>
+                <p class="card-desc" style="margin:10px 0 0;">
+                    推荐申请免费密钥：<a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a> 或 <a href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noopener">硅基流动</a>；也可使用 <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> 或兼容接口。
+                </p>
+                <div class="msg" id="sttMsg" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- 3. Display Settings -->
+        <section class="card" id="sec-display">
+            <div class="card-title">显示与交互</div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    译文颜色
+                    <small>默认为浅/深色自适应主题色</small>
+                </span>
+                <div class="color-control">
+                    <input type="color" id="transColor" value="#0f766e">
+                    <button type="button" class="btn btn-outline btn-sm" id="resetColorBtn">恢复默认</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">译文字号 (px)</span>
+                <input type="number" id="transFontSize" min="10" max="24" step="0.5" value="13.5">
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    显示原文
+                    <small>关闭后已翻译消息的原文自动弱化收起，鼠标悬停可查看</small>
+                </span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="showOriginal">
+                    <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    客户国家信息条
+                    <small>在聊天顶部显示买家国家、当地时区与货币</small>
+                </span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="showCountryBar">
+                    <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 4. Performance & Token Optimization -->
+        <section class="card" id="sec-perf">
+            <div class="card-title">性能与 Token 优化</div>
+
+            <div class="form-group">
+                <span class="form-label">
+                    视口优先懒加载翻译
+                    <small>开启后优先翻译屏幕内最新消息，滚动查看历史时再按需翻译，可大幅降低长会话 Token 消耗</small>
+                </span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="lazyTranslateViewport">
+                    <span class="toggle-track" aria-hidden="true"></span>
+                </label>
+            </div>
+
+            <div class="stats-grid stats-grid-4">
+                <div class="stat-tile">
+                    <span class="stat-num" id="statApiCalls">0</span>
+                    <span class="stat-label">DeepSeek 调用</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-num" id="statCacheHits">0</span>
+                    <span class="stat-label">后台缓存命中</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-num" id="statHitRate">0%</span>
+                    <span class="stat-label">前缀缓存率</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-num" id="statTotalTokens">0</span>
+                    <span class="stat-label">累计消耗 Token</span>
+                </div>
+            </div>
+            <p class="card-desc" style="margin-top:10px;margin-bottom:0;">
+                已命中前缀缓存 Token：<strong id="statCachedTokens">0</strong>（DeepSeek 缓存命中费用大幅降低）。
+            </p>
+
+            <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" id="clearCacheBtn">清空翻译缓存</button>
+                <button type="button" class="btn btn-outline btn-sm" id="resetStatsBtn">重置统计</button>
+            </div>
+            <div class="msg" id="perfMsg" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- 5. Contacts Backup & Export -->
+        <section class="card" id="sec-backup">
+            <div class="card-title">客户联系人备份与导出</div>
+            <p class="card-desc">
+                提取已识别买家的号码、国家与专属语言，导出为 CSV 表格或 vCard 通讯录，防止封号丢客。
+            </p>
+
+            <div class="btn-row" style="margin-top:0;">
+                <button type="button" class="btn btn-primary" id="backupExportCsv">导出联系人 (CSV)</button>
+                <button type="button" class="btn btn-outline" id="backupExportVcf">导出通讯录 (vCard)</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-tile">
+                    <span class="stat-num" id="statTotalChats">--</span>
+                    <span class="stat-label">已识别买家</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-num" id="statSavedLanguages">--</span>
+                    <span class="stat-label">已记忆语言客户</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-num" id="statDetectedCountries">--</span>
+                    <span class="stat-label">覆盖国家 / 地区</span>
+                </div>
+            </div>
+            <div class="msg" id="backupMsg"></div>
+        </section>
+
+        <!-- About & Open Source -->
+        <section class="card" id="sec-about" style="padding:14px 22px;">
+            <p class="card-desc" style="margin:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <span>作者：<a href="https://github.com/nnkk000023" target="_blank" rel="noopener">@nnkk000023</a> · MIT 开源协议</span>
+                <a href="https://github.com/nnkk000023/LingoWA" target="_blank" rel="noopener">GitHub 开源仓库 →</a>
+            </p>
+        </section>
+    </main>
+</div>
+
+<div class="save-bar" id="saveBar">
+    <button type="button" class="btn btn-primary" id="saveBtn">保存全部设置</button>
+    <span class="msg" id="saveMsg" role="status" aria-live="polite"></span>
+</div>
+
+<script src="utils/ui-locale.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
