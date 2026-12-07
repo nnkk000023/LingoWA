@@ -65,18 +65,27 @@
 
 /* 深色模式 */
 body.dark .wa-trans-text,
-html[data-color-mode="dark"] .wa-trans-text {
+html[data-color-mode="dark"] .wa-trans-text,
+html.theme-dark .wa-trans-text,
+html.night .wa-trans-text,
+body.night .wa-trans-text {
   color: var(--lw-trans-color, #2dd4bf) !important;
 }
 
 body.dark .wa-trans-result,
-html[data-color-mode="dark"] .wa-trans-result {
+html[data-color-mode="dark"] .wa-trans-result,
+html.theme-dark .wa-trans-result,
+html.night .wa-trans-result,
+body.night .wa-trans-result {
   border-left-color: var(--lw-trans-color, #2dd4bf) !important;
   background: rgba(45, 212, 191, 0.1) !important;
 }
 
 body.dark .wa-trans-badge,
-html[data-color-mode="dark"] .wa-trans-badge {
+html[data-color-mode="dark"] .wa-trans-badge,
+html.theme-dark .wa-trans-badge,
+html.night .wa-trans-badge,
+body.night .wa-trans-badge {
   color: var(--lw-trans-color, #5eead4) !important;
   background: rgba(255, 255, 255, 0.08) !important;
 }
@@ -96,7 +105,10 @@ html[data-color-mode="dark"] .wa-trans-badge {
 }
 
 body.dark .wa-trans-result.wa-trans-quoted,
-html[data-color-mode="dark"] .wa-trans-result.wa-trans-quoted {
+html[data-color-mode="dark"] .wa-trans-result.wa-trans-quoted,
+html.theme-dark .wa-trans-result.wa-trans-quoted,
+html.night .wa-trans-result.wa-trans-quoted,
+body.night .wa-trans-result.wa-trans-quoted {
   background: rgba(45, 212, 191, 0.08) !important;
 }
 
@@ -141,7 +153,10 @@ html.lw-hide-original [data-wa-has-trans="true"]:hover {
 }
 
 body.dark .wa-trade-action-bar,
-html[data-color-mode="dark"] .wa-trade-action-bar {
+html[data-color-mode="dark"] .wa-trade-action-bar,
+html.theme-dark .wa-trade-action-bar,
+html.night .wa-trade-action-bar,
+body.night .wa-trade-action-bar {
   background: rgba(22, 32, 38, 0.94) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35) !important;
@@ -176,7 +191,10 @@ html[data-color-mode="dark"] .wa-trade-action-bar {
 }
 
 body.dark .wa-trade-brand-pendant,
-html[data-color-mode="dark"] .wa-trade-brand-pendant {
+html[data-color-mode="dark"] .wa-trade-brand-pendant,
+html.theme-dark .wa-trade-brand-pendant,
+html.night .wa-trade-brand-pendant,
+body.night .wa-trade-brand-pendant {
   color: #2dd4bf !important;
   border-right-color: rgba(255, 255, 255, 0.12) !important;
 }
@@ -207,7 +225,10 @@ html[data-color-mode="dark"] .wa-trade-brand-pendant {
 }
 
 body.dark .wa-trade-action-btn,
-html[data-color-mode="dark"] .wa-trade-action-btn {
+html[data-color-mode="dark"] .wa-trade-action-btn,
+html.theme-dark .wa-trade-action-btn,
+html.night .wa-trade-action-btn,
+body.night .wa-trade-action-btn {
   background: rgba(255, 255, 255, 0.07) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #e2e8f0 !important;
@@ -235,7 +256,10 @@ html[data-color-mode="dark"] .wa-trade-action-btn {
 }
 
 body.dark .wa-trade-action-btn.wa-btn-switch.inactive,
-html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-switch.inactive {
+html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-switch.inactive,
+html.theme-dark .wa-trade-action-btn.wa-btn-switch.inactive,
+html.night .wa-trade-action-btn.wa-btn-switch.inactive,
+body.night .wa-trade-action-btn.wa-btn-switch.inactive {
   background: rgba(255, 255, 255, 0.1) !important;
   color: #94a3b8 !important;
 }
@@ -253,7 +277,10 @@ html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-switch.inactive {
 }
 
 body.dark .wa-trade-action-btn.wa-btn-scan,
-html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-scan {
+html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-scan,
+html.theme-dark .wa-trade-action-btn.wa-btn-scan,
+html.night .wa-trade-action-btn.wa-btn-scan,
+body.night .wa-trade-action-btn.wa-btn-scan {
   background: rgba(45, 212, 191, 0.14) !important;
   border-color: rgba(45, 212, 191, 0.32) !important;
   color: #2dd4bf !important;
@@ -277,7 +304,10 @@ html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-scan {
 }
 
 body.dark .wa-trade-action-btn.wa-btn-lang-select,
-html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-lang-select {
+html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-lang-select,
+html.theme-dark .wa-trade-action-btn.wa-btn-lang-select,
+html.night .wa-trade-action-btn.wa-btn-lang-select,
+body.night .wa-trade-action-btn.wa-btn-lang-select {
   background-color: rgba(255, 255, 255, 0.06) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f1f5f9 !important;
@@ -429,18 +459,27 @@ html[data-color-mode="dark"] .wa-trade-action-btn.wa-btn-lang-select {
 }
 
 body.dark .wa-trans-preview-toast,
-html[data-color-mode="dark"] .wa-trans-preview-toast {
+html[data-color-mode="dark"] .wa-trans-preview-toast,
+html.theme-dark .wa-trans-preview-toast,
+html.night .wa-trans-preview-toast,
+body.night .wa-trans-preview-toast {
   background: #162026 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 body.dark .wa-trans-preview-trans,
-html[data-color-mode="dark"] .wa-trans-preview-trans {
+html[data-color-mode="dark"] .wa-trans-preview-trans,
+html.theme-dark .wa-trans-preview-trans,
+html.night .wa-trans-preview-trans,
+body.night .wa-trans-preview-trans {
   color: #f1f5f9 !important;
 }
 
 body.dark .wa-trans-btn-cancel,
-html[data-color-mode="dark"] .wa-trans-btn-cancel {
+html[data-color-mode="dark"] .wa-trans-btn-cancel,
+html.theme-dark .wa-trans-btn-cancel,
+html.night .wa-trans-btn-cancel,
+body.night .wa-trans-btn-cancel {
   background: rgba(255, 255, 255, 0.08) !important;
   color: #cbd5e1 !important;
 }
@@ -577,26 +616,41 @@ html[data-color-mode="dark"] .wa-trans-btn-cancel {
 }
 
 body.dark .wa-client-country-banner,
-html[data-color-mode="dark"] .wa-client-country-banner {
+html[data-color-mode="dark"] .wa-client-country-banner,
+html.theme-dark .wa-client-country-banner,
+html.night .wa-client-country-banner,
+body.night .wa-client-country-banner {
   background: linear-gradient(90deg, #0b2d2b 0%, #111c22 100%) !important;
   border-bottom-color: rgba(45, 212, 191, 0.28) !important;
   color: #99f6e4 !important;
 }
 
 body.dark .wa-cbar-country,
-html[data-color-mode="dark"] .wa-cbar-country {
+html[data-color-mode="dark"] .wa-cbar-country,
+html.theme-dark .wa-cbar-country,
+html.night .wa-cbar-country,
+body.night .wa-cbar-country {
   color: #2dd4bf !important;
 }
 
 body.dark .wa-cbar-time strong,
 body.dark .wa-cbar-currency strong,
 html[data-color-mode="dark"] .wa-cbar-time strong,
-html[data-color-mode="dark"] .wa-cbar-currency strong {
+html[data-color-mode="dark"] .wa-cbar-currency strong,
+html.theme-dark .wa-cbar-time strong,
+html.theme-dark .wa-cbar-currency strong,
+html.night .wa-cbar-time strong,
+html.night .wa-cbar-currency strong,
+body.night .wa-cbar-time strong,
+body.night .wa-cbar-currency strong {
   color: #5eead4 !important;
 }
 
 body.dark .wa-cbar-lang-select,
-html[data-color-mode="dark"] .wa-cbar-lang-select {
+html[data-color-mode="dark"] .wa-cbar-lang-select,
+html.theme-dark .wa-cbar-lang-select,
+html.night .wa-cbar-lang-select,
+body.night .wa-cbar-lang-select {
   background: #132226 !important;
   border-color: #1f4f4b !important;
   color: #2dd4bf !important;
@@ -766,35 +820,53 @@ html[data-color-mode="dark"] .wa-cbar-lang-select {
 }
 
 body.dark .wa-voice-btn,
-html[data-color-mode="dark"] .wa-voice-btn {
+html[data-color-mode="dark"] .wa-voice-btn,
+html.theme-dark .wa-voice-btn,
+html.night .wa-voice-btn,
+body.night .wa-voice-btn {
   background: rgba(45, 212, 191, 0.12) !important;
   border-color: rgba(45, 212, 191, 0.35) !important;
   color: #5eead4 !important;
 }
 
 body.dark .wa-voice-status,
-html[data-color-mode="dark"] .wa-voice-status {
+html[data-color-mode="dark"] .wa-voice-status,
+html.theme-dark .wa-voice-status,
+html.night .wa-voice-status,
+body.night .wa-voice-status {
   color: #94a3b8 !important;
 }
 
 body.dark .wa-voice-result,
-html[data-color-mode="dark"] .wa-voice-result {
+html[data-color-mode="dark"] .wa-voice-result,
+html.theme-dark .wa-voice-result,
+html.night .wa-voice-result,
+body.night .wa-voice-result {
   border-left-color: var(--lw-trans-color, #2dd4bf) !important;
   background: rgba(45, 212, 191, 0.1) !important;
 }
 
 body.dark .wa-voice-orig,
-html[data-color-mode="dark"] .wa-voice-orig {
+html[data-color-mode="dark"] .wa-voice-orig,
+html.theme-dark .wa-voice-orig,
+html.night .wa-voice-orig,
+body.night .wa-voice-orig {
   color: #cbd5e1 !important;
 }
 
 body.dark .wa-voice-trans,
-html[data-color-mode="dark"] .wa-voice-trans {
+html[data-color-mode="dark"] .wa-voice-trans,
+html.theme-dark .wa-voice-trans,
+html.night .wa-voice-trans,
+body.night .wa-voice-trans {
   color: var(--lw-trans-color, #2dd4bf) !important;
 }
 
 body.dark .wa-voice-error,
-html[data-color-mode="dark"] .wa-voice-error {
+html[data-color-mode="dark"] .wa-voice-error,
+html.theme-dark .wa-voice-error,
+html.night .wa-voice-error,
+body.night .wa-voice-error {
   color: #fca5a5 !important;
 }
 
@@ -817,4 +889,276 @@ html[data-color-mode="dark"] .wa-voice-error {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   12. Telegram Web (Web A & Web K) 专属视觉与布局适配
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-lw-platform="telegram"] {
+  --lw-accent: #2aabee;
+  --lw-accent-deep: #1d84c9;
+  --lw-accent-dark: #64b5f6;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-brand-pendant {
+  color: #1d84c9 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-brand-pendant .pendant-mark {
+  background: linear-gradient(135deg, #38bdf8, #2aabee) !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-btn.wa-btn-switch {
+  background: linear-gradient(135deg, #38bdf8, #2aabee) !important;
+  box-shadow: 0 1px 4px rgba(42, 171, 238, 0.28) !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-btn.wa-btn-scan {
+  background: rgba(42, 171, 238, 0.1) !important;
+  border-color: rgba(42, 171, 238, 0.32) !important;
+  color: #1d84c9 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-btn.wa-btn-scan:hover {
+  background: #2aabee !important;
+  color: #ffffff !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-btn.wa-btn-translate-send,
+html[data-lw-platform="telegram"] .wa-trans-btn-send,
+html[data-lw-platform="telegram"] .wa-inline-translate-btn.active {
+  background: #2aabee !important;
+  border-color: #2aabee !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-btn.wa-btn-translate-send:hover:not(:disabled),
+html[data-lw-platform="telegram"] .wa-trans-btn-send:hover {
+  background: #1d84c9 !important;
+  border-color: #1d84c9 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-btn:hover {
+  border-color: #2aabee !important;
+  color: #1d84c9 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-bar {
+  position: absolute !important;
+  z-index: 6 !important;
+  margin: 0 !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  gap: 5px !important;
+  padding: 4px 8px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.1) !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-bar::-webkit-scrollbar {
+  display: none !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-bar .wa-trade-brand-pendant {
+  padding-right: 6px !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-bar .wa-trade-brand-pendant .pendant-label {
+  display: none !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-bar .wa-trade-action-btn {
+  height: 26px !important;
+  padding: 0 9px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-bar .wa-trade-action-btn.wa-btn-lang-select {
+  max-width: 112px !important;
+  min-width: 72px !important;
+  padding: 0 20px 0 8px !important;
+  text-overflow: ellipsis !important;
+  overflow: hidden !important;
+  flex-shrink: 1 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trade-action-bar.is-readonly {
+  max-width: min(460px, calc(100% - 24px)) !important;
+}
+
+html[data-lw-platform="telegram"] .wa-client-country-banner {
+  position: absolute !important;
+  z-index: 5 !important;
+  border-radius: 14px !important;
+  padding: 5px 12px !important;
+  background: rgba(240, 249, 255, 0.92) !important;
+  border: 1px solid #bae6fd !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  color: #0369a1 !important;
+}
+
+/* Telegram 消息列表上下留白，避免浮层遮挡最新/顶部消息 */
+html[data-lw-variant="telegram-k"].lw-has-action-bar #column-center .chat.active .bubbles-inner {
+  padding-bottom: var(--lw-tg-bar-offset, 48px) !important;
+}
+
+html[data-lw-variant="telegram-k"].lw-has-country-bar #column-center .chat.active .bubbles-inner {
+  padding-top: var(--lw-tg-banner-offset, 44px) !important;
+}
+
+html[data-lw-variant="telegram-a"].lw-has-action-bar #MiddleColumn .MessageList {
+  --message-list-bottom-inset: calc(72px + var(--lw-tg-bar-offset, 48px)) !important;
+}
+
+html[data-lw-variant="telegram-a"].lw-has-action-bar #MiddleColumn .MessageList .messages-container {
+  padding-bottom: var(--lw-tg-bar-offset, 48px) !important;
+}
+
+html[data-lw-variant="telegram-a"].lw-has-country-bar #MiddleColumn .MessageList .messages-container {
+  padding-top: var(--lw-tg-banner-offset, 44px) !important;
+}
+
+html[data-lw-platform="telegram"] .wa-cbar-country,
+html[data-lw-platform="telegram"] .wa-cbar-time strong,
+html[data-lw-platform="telegram"] .wa-cbar-currency strong,
+html[data-lw-platform="telegram"] .wa-cbar-lang-label {
+  color: #075985 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-cbar-divider {
+  color: #7dd3fc !important;
+}
+
+html[data-lw-platform="telegram"] .wa-status-badge.work {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+
+html[data-lw-platform="telegram"] .wa-cbar-lang-select {
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trans-result {
+  border-left-color: var(--lw-trans-color, #2aabee) !important;
+  background: rgba(42, 171, 238, 0.09) !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trans-text,
+html[data-lw-platform="telegram"] .wa-trans-badge {
+  color: var(--lw-trans-color, #0369a1) !important;
+}
+
+html[data-lw-platform="telegram"] .wa-trans-badge {
+  background: rgba(42, 171, 238, 0.12) !important;
+}
+
+/* Telegram Web K 气泡内边距适配 */
+html[data-lw-variant="telegram-k"] .bubble-content > .wa-trans-result {
+  margin: 2px 8px 6px 8px !important;
+  width: auto !important;
+}
+
+html[data-lw-variant="telegram-k"] .bubble-content > .wa-voice-panel {
+  padding: 0 10px 6px 10px !important;
+}
+
+/* Telegram Web A 气泡内边距适配 */
+html[data-lw-variant="telegram-a"] .content-inner > .wa-trans-result {
+  margin: 8px 0 2px 0 !important;
+  clear: both !important;
+}
+
+html[data-lw-variant="telegram-a"] .content-inner > .wa-voice-panel {
+  margin-top: 6px !important;
+}
+
+/* Telegram 深色模式 */
+html[data-lw-platform="telegram"].theme-dark .wa-trade-action-bar,
+html[data-lw-platform="telegram"].night .wa-trade-action-bar,
+html[data-lw-platform="telegram"] body.night .wa-trade-action-bar {
+  background: rgba(24, 34, 45, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36) !important;
+}
+
+html[data-lw-platform="telegram"].theme-dark .wa-trade-brand-pendant,
+html[data-lw-platform="telegram"].night .wa-trade-brand-pendant,
+html[data-lw-platform="telegram"] body.night .wa-trade-brand-pendant {
+  color: #64b5f6 !important;
+}
+
+html[data-lw-platform="telegram"].theme-dark .wa-trade-action-btn.wa-btn-scan,
+html[data-lw-platform="telegram"].night .wa-trade-action-btn.wa-btn-scan,
+html[data-lw-platform="telegram"] body.night .wa-trade-action-btn.wa-btn-scan {
+  background: rgba(100, 181, 246, 0.14) !important;
+  border-color: rgba(100, 181, 246, 0.32) !important;
+  color: #64b5f6 !important;
+}
+
+html[data-lw-platform="telegram"].theme-dark .wa-client-country-banner,
+html[data-lw-platform="telegram"].night .wa-client-country-banner,
+html[data-lw-platform="telegram"] body.night .wa-client-country-banner {
+  background: linear-gradient(90deg, #122234 0%, #17212b 100%) !important;
+  border-bottom-color: rgba(100, 181, 246, 0.25) !important;
+  color: #bae6fd !important;
+}
+
+html[data-lw-platform="telegram"].theme-dark .wa-cbar-country,
+html[data-lw-platform="telegram"].theme-dark .wa-cbar-time strong,
+html[data-lw-platform="telegram"].theme-dark .wa-cbar-currency strong,
+html[data-lw-platform="telegram"].theme-dark .wa-cbar-lang-label,
+html[data-lw-platform="telegram"].night .wa-cbar-country,
+html[data-lw-platform="telegram"].night .wa-cbar-time strong,
+html[data-lw-platform="telegram"].night .wa-cbar-currency strong,
+html[data-lw-platform="telegram"].night .wa-cbar-lang-label {
+  color: #7dd3fc !important;
+}
+
+html[data-lw-platform="telegram"].theme-dark .wa-cbar-lang-select,
+html[data-lw-platform="telegram"].night .wa-cbar-lang-select {
+  background: #17212b !important;
+  border-color: rgba(100, 181, 246, 0.32) !important;
+  color: #7dd3fc !important;
+}
+
+html[data-lw-platform="telegram"].theme-dark .wa-trans-result,
+html[data-lw-platform="telegram"].night .wa-trans-result,
+html[data-lw-platform="telegram"] body.night .wa-trans-result {
+  border-left-color: var(--lw-trans-color, #64b5f6) !important;
+  background: rgba(100, 181, 246, 0.14) !important;
+}
+
+html[data-lw-platform="telegram"].theme-dark .wa-trans-text,
+html[data-lw-platform="telegram"].theme-dark .wa-trans-badge,
+html[data-lw-platform="telegram"].night .wa-trans-text,
+html[data-lw-platform="telegram"].night .wa-trans-badge,
+html[data-lw-platform="telegram"] body.night .wa-trans-text,
+html[data-lw-platform="telegram"] body.night .wa-trans-badge {
+  color: var(--lw-trans-color, #93c5fd) !important;
+}
+
+/* Telegram 深色模式自己发出的气泡（蓝/紫底）高对比度译文 */
+html.theme-dark .Message.own .wa-trans-result,
+html.night .bubble.is-out .wa-trans-result,
+body.night .bubble.is-out .wa-trans-result {
+  background: rgba(0, 0, 0, 0.22) !important;
+  border-left-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+html.theme-dark .Message.own .wa-trans-text,
+html.theme-dark .Message.own .wa-trans-badge,
+html.night .bubble.is-out .wa-trans-text,
+html.night .bubble.is-out .wa-trans-badge,
+body.night .bubble.is-out .wa-trans-text,
+body.night .bubble.is-out .wa-trans-badge {
+  color: var(--lw-trans-color, #f1f5f9) !important;
 }

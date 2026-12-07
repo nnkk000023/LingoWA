@@ -460,7 +460,7 @@ function sendMsg(msg) {
 }
 
 function notifyContentScript(message) {
-    chrome.tabs.query({ url: 'https://web.whatsapp.com/*' }, tabs => {
+    chrome.tabs.query({ url: ['https://web.whatsapp.com/*', 'https://web.telegram.org/*'] }, tabs => {
         tabs.forEach(tab => chrome.tabs.sendMessage(tab.id, message).catch(() => {}));
     });
 }
@@ -526,7 +526,7 @@ function exportContactsCsv() {
     getCustomerMap((map) => {
         const rows = Object.entries(map);
         if (!rows.length) {
-            showMsg('backupMsg', '暂无可导出的客户，请先在 WhatsApp 中打开对话', 'info');
+            showMsg('backupMsg', '暂无可导出的客户，请先在 WhatsApp 或 Telegram 中打开对话', 'info');
             return;
         }
         const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
@@ -549,7 +549,7 @@ function exportContactsVcf() {
     getCustomerMap((map) => {
         const keys = Object.keys(map);
         if (!keys.length) {
-            showMsg('backupMsg', '暂无可导出的客户，请先在 WhatsApp 中打开对话', 'info');
+            showMsg('backupMsg', '暂无可导出的客户，请先在 WhatsApp 或 Telegram 中打开对话', 'info');
             return;
         }
         let vcf = '';
@@ -560,7 +560,7 @@ function exportContactsVcf() {
             const country = (map[raw] && map[raw].country) || '';
             vcf += 'BEGIN:VCARD\r\n';
             vcf += 'VERSION:3.0\r\n';
-            vcf += `FN:WA Buyer ${clean}\r\n`;
+            vcf += `FN:Buyer ${clean}\r\n`;
             vcf += `TEL;TYPE=CELL:${clean}\r\n`;
             if (country) vcf += `NOTE:${country}\r\n`;
             vcf += 'END:VCARD\r\n';

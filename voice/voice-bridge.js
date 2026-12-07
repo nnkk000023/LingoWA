@@ -128,7 +128,7 @@
         if (!src) return null;
         const entry = blobMap.get(src);
         if (entry?.blob) return entry.blob;
-        if (src.startsWith('blob:')) {
+        if (src.startsWith('blob:') || src.startsWith(location.origin + '/')) {
             try {
                 const resp = await fetch(src);
                 if (resp.ok) {
@@ -178,6 +178,7 @@
         HTMLMediaElement.prototype.play = function () {
             const media = this;
             const src = media.currentSrc || media.getAttribute('src') || media.src || '';
+            const isSameOriginAudio = media.tagName === 'AUDIO' && src.startsWith(location.origin + '/');
             const isAudioLike = media.tagName === 'AUDIO' || (media.tagName !== 'VIDEO' && src.startsWith('blob:'));
 
             if (isAudioLike && src && pendingCapture && !pendingCapture.fulfilled) {
@@ -218,7 +219,7 @@
                 return playResult;
             }
 
-            if (isAudioLike && src.startsWith('blob:')) {
+            if (isAudioLike && (src.startsWith('blob:') || isSameOriginAudio)) {
                 // 用户手动点击播放：先缓存 blob 并通知 content.js，不干扰正常播放。
                 resolveAudioBlobByUrl(src).then(blob => {
                     if (blob) {

@@ -14,7 +14,7 @@
 async function requestTranslation(text, direction = "inbound", targetLang = null, options = null) {
     return new Promise((resolve, reject) => {
         if (!chrome.runtime?.id) {
-            reject(new Error('扩展已更新，请刷新 WhatsApp 网页'));
+            reject(new Error('扩展已更新，请刷新当前聊天网页'));
             return;
         }
         const payload = { type: "TRANSLATE", text, direction, targetLang };
@@ -28,8 +28,8 @@ async function requestTranslation(text, direction = "inbound", targetLang = null
                 if (chrome.runtime.lastError) {
                     const message = chrome.runtime.lastError.message || '';
                     reject(new Error(/context invalidated/i.test(message)
-                        ? '扩展已更新，请刷新 WhatsApp 网页'
-                        : '扩展连接已中断，请刷新 WhatsApp 网页后重试'));
+                        ? '扩展已更新，请刷新当前聊天网页'
+                        : '扩展连接已中断，请刷新当前聊天网页后重试'));
                     return;
                 }
                 if (response && response.success) {

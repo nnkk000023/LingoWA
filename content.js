@@ -301,6 +301,9 @@
     // ─── 初始化 ──────────────────────────────────────────────────────
     async function init() {
         console.log("[LingoWA] 正在启动服务...");
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.applyRootAttributes) {
+            LingoPlatform.applyRootAttributes();
+        }
         try {
             await persistentStorage.loadAllToMemory(translationCache);
         } catch (e) {
@@ -387,6 +390,16 @@
 
         setupInputListener();
 
+        window.addEventListener("hashchange", () => {
+            if (typeof LingoPlatform !== "undefined" && LingoPlatform.applyRootAttributes) {
+                LingoPlatform.applyRootAttributes();
+            }
+            updateActiveClientContext();
+            if (settings.enabled) {
+                setTimeout(() => scanAndTranslate(true), 250);
+            }
+        });
+
         if (settings.enabled && !document.hidden) {
             startScanning();
         }
@@ -400,31 +413,13 @@
     }
 
     function getCurrentClientInfo() {
-        let title = "";
-        const header = document.querySelector('header[data-testid="conversation-header"]') || document.querySelector('header');
-        if (header) {
-            title = header.querySelector('span[data-testid="conversation-info-header-chat-title"], div[role="button"] span[dir="auto"], div._amig span')?.textContent?.trim() || '';
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.getCurrentClientInfo) {
+            return LingoPlatform.getCurrentClientInfo(
+                typeof parseCountryFromPhone === "function" ? parseCountryFromPhone : null,
+                getInputBox
+            );
         }
-
-        // 标题被「在线 / 输入中」等状态文本占用时，退回输入框 aria-label 提取号码
-        if (!title || /online|typing|在线|输入中/i.test(title)) {
-            const label = getInputBox()?.getAttribute("aria-label") || "";
-            const m = label.match(/\+[\d\s\-()]{7,}/);
-            if (m) title = m[0];
-        }
-        if (!title) return null;
-
-        const phoneMatch = title.match(/\+[\d\s\-()]{7,}/);
-        const phone = phoneMatch ? phoneMatch[0].replace(/[\s\-()]/g, "") : "";
-        const clientKey = phone || title;
-
-        // 解析客户所属国家 / 时区 / 货币
-        let country = null;
-        if (phone && typeof parseCountryFromPhone === "function") {
-            country = parseCountryFromPhone(phone);
-        }
-
-        return { clientKey, phone, name: title, country };
+        return null;
     }
 
     /**
@@ -436,6 +431,10 @@
 
         if (!info || !info.clientKey) {
             if (bar) bar.style.display = "none";
+            document.documentElement?.classList?.remove("lw-has-country-bar");
+            if (typeof LingoPlatform !== "undefined" && LingoPlatform.syncFloatingLayout) {
+                LingoPlatform.syncFloatingLayout();
+            }
             return;
         }
 
@@ -460,6 +459,10 @@
         void detectCustomerLanguage(info);
         if (settings.showCountryBar === false) {
             if (bar) bar.style.display = "none";
+            document.documentElement?.classList?.remove("lw-has-country-bar");
+            if (typeof LingoPlatform !== "undefined" && LingoPlatform.syncFloatingLayout) {
+                LingoPlatform.syncFloatingLayout();
+            }
             return;
         }
         renderCountryInfoBar(info);
@@ -485,8 +488,13 @@
     async function detectCustomerLanguage(info) {
         const saved = customerLanguageSettings[info.clientKey];
         if (saved?.targetLang || !chrome.i18n?.detectLanguage) return;
-        const nodes = document.querySelectorAll('.message-in [data-pre-plain-text], [data-id^="false_"] [data-pre-plain-text]');
-        const texts = [...new Set([...nodes].filter(node => !node.closest('[data-testid="quoted-message"], [data-wa-quote-container="true"], .quoted-mention'))
+        const nodes = (typeof LingoPlatform !== "undefined" && LingoPlatform.getIncomingMessageTextNodes)
+            ? LingoPlatform.getIncomingMessageTextNodes()
+            : document.querySelectorAll('.message-in [data-pre-plain-text], [data-id^="false_"] [data-pre-plain-text]');
+        const isQuote = (node) => (typeof LingoPlatform !== "undefined" && LingoPlatform.isQuoteAncestor)
+            ? LingoPlatform.isQuoteAncestor(node)
+            : Boolean(node.closest('[data-testid="quoted-message"], [data-wa-quote-container="true"], .quoted-mention'));
+        const texts = [...new Set([...nodes].filter(node => !isQuote(node))
             .map(node => getCleanOriginalText(node, { excludeQuote: true })).filter(text => text.replace(/[^\p{L}]/gu, '').length >= 20))].slice(-3);
         const sample = texts.join("\n").slice(-3000);
         if (sample.replace(/[^\p{L}]/gu, '').length < 40 || customerLanguageSamples.get(info.clientKey) === sample) return;
@@ -511,27 +519,31 @@
      */
     function renderCountryInfoBar(clientInfo) {
         let bar = document.getElementById("wa-client-country-banner");
+        if (clientInfo.platform === "telegram" && !clientInfo.country) {
+            if (bar) bar.style.display = "none";
+            document.documentElement?.classList?.remove("lw-has-country-bar");
+            if (typeof LingoPlatform !== "undefined" && LingoPlatform.syncFloatingLayout) {
+                LingoPlatform.syncFloatingLayout();
+            }
+            return;
+        }
         if (!bar) {
             bar = document.createElement("div");
             bar.id = "wa-client-country-banner";
             bar.className = "wa-client-country-banner";
-
-            // 优先挂在会话 Header 下方，保证始终位于聊天区顶部
-            const header = document.querySelector('header[data-testid="conversation-header"]') || document.querySelector('header');
-            if (header && header.parentElement) {
-                header.parentElement.insertBefore(bar, header.nextSibling);
-            } else {
-                const mainPanel = document.getElementById("main") || document.querySelector('[data-testid="conversation-panel-wrapper"]');
-                if (mainPanel) mainPanel.prepend(bar);
-                else document.body.appendChild(bar);
-            }
+        }
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.mountCountryBanner) {
+            LingoPlatform.mountCountryBanner(bar);
         }
 
         bar.style.display = "flex";
 
         const country = clientInfo.country;
-        const countryFlag = country?.flag || "🌐";
-        const countryName = country?.countryZh ? `${country.countryZh} (${country.countryEn})` : t("unknown_region");
+        const isTelegramNoCountry = clientInfo.platform === "telegram" && !country;
+        const countryFlag = country?.flag || (isTelegramNoCountry ? "✈️" : "🌐");
+        const countryName = country?.countryZh
+            ? `${country.countryZh} (${country.countryEn})`
+            : (isTelegramNoCountry ? (clientInfo.name || t("telegram_chat")) : t("unknown_region"));
         const currency = country ? `${country.currency} (${country.currencySymbol || ""})` : "USD ($)";
 
         // 当地时间与商务时段判断
@@ -551,34 +563,52 @@
 
         // 仅在首次渲染或客户/语言变化时重建 DOM：每 1.5s 无脑重建会强制关闭
         // 用户正在展开的语言下拉，也会丢失焦点。
-        const renderKey = `${clientInfo.clientKey}|${activeClientTargetLang}`;
+        const renderKey = `${clientInfo.clientKey}|${activeClientTargetLang}|${clientInfo.isReadOnly ? "ro" : "rw"}|${clientInfo.name || ""}`;
         if (bar.dataset.renderKey === renderKey) {
-            const now = Date.now();
-            if (now - lastCountryClockAt >= 30000) {
-                lastCountryClockAt = now;
-                const timeEl = bar.querySelector(".wa-cbar-time");
-                if (timeEl) timeEl.innerHTML = `${t("local_time")}: <strong>${timeDisplay}</strong> ${workingTag}`;
+            if (!isTelegramNoCountry) {
+                const now = Date.now();
+                if (now - lastCountryClockAt >= 30000) {
+                    lastCountryClockAt = now;
+                    const timeEl = bar.querySelector(".wa-cbar-time");
+                    if (timeEl) timeEl.innerHTML = `${t("local_time")}: <strong>${timeDisplay}</strong> ${workingTag}`;
+                }
+            }
+            if (typeof LingoPlatform !== "undefined" && LingoPlatform.syncFloatingLayout) {
+                LingoPlatform.syncFloatingLayout();
             }
             return;
         }
         lastCountryClockAt = Date.now();
         bar.dataset.renderKey = renderKey;
 
-        bar.innerHTML = `
-            <div class="wa-cbar-left">
+        const leftHtml = isTelegramNoCountry
+            ? `
+                <span class="wa-cbar-flag">${countryFlag}</span>
+                <span class="wa-cbar-country">${escapeHtml(countryName)}</span>
+                ${clientInfo.isReadOnly ? `<span class="wa-status-badge work">${t("readonly_channel")}</span>` : ""}
+            `
+            : `
                 <span class="wa-cbar-flag">${countryFlag}</span>
                 <span class="wa-cbar-country">${escapeHtml(countryName)}</span>
                 <span class="wa-cbar-divider">|</span>
                 <span class="wa-cbar-time">${t("local_time")}: <strong>${timeDisplay}</strong> ${workingTag}</span>
                 <span class="wa-cbar-divider">|</span>
                 <span class="wa-cbar-currency">${t("currency")}: <strong>${escapeHtml(currency)}</strong></span>
-            </div>
-            <div class="wa-cbar-right">
-                <label for="wa-client-lang-select" class="wa-cbar-lang-label">${t("customer_language")}:</label>
+            `;
+
+        const langLabel = clientInfo.platform === "telegram" ? t("chat_language") : t("customer_language");
+        const rightHtml = clientInfo.isReadOnly
+            ? ""
+            : `
+                <label for="wa-client-lang-select" class="wa-cbar-lang-label">${langLabel}:</label>
                 <select id="wa-client-lang-select" class="wa-cbar-lang-select">
                     ${langOptionsHtml}
                 </select>
-            </div>
+            `;
+
+        bar.innerHTML = `
+            <div class="wa-cbar-left">${leftHtml}</div>
+            <div class="wa-cbar-right">${rightHtml}</div>
         `;
 
         // 切换后持久化该客户的语言偏好
@@ -599,6 +629,10 @@
                 showToast(`已为该客户锁定目标语言：${getLangDisplayName(newLang)}`, "info");
             };
         }
+
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.syncFloatingLayout) {
+            LingoPlatform.syncFloatingLayout();
+        }
     }
 
     /**
@@ -606,27 +640,11 @@
      */
     function renderChatListCountryBadges() {
         if (settings.showCountryBar === false) return;
-        const sidePanel = document.getElementById("side") || document.querySelector('[data-testid="chat-list"]');
-        if (!sidePanel || typeof parseCountryFromPhone !== "function") return;
-
-        const chatRows = sidePanel.querySelectorAll('div[role="listitem"], div[role="row"], div._ak8l, div[data-testid="cell-frame-container"]');
-        chatRows.forEach(row => {
-            if (row.dataset.waCountryHooked) return;
-            const phoneMatch = (row.textContent || "").match(/\+[\d\s\-()]{7,}/);
-            if (!phoneMatch) return;
-            const country = parseCountryFromPhone(phoneMatch[0]);
-            if (!country?.flag) return;
-
-            const titleContainer = row.querySelector('span[data-testid="cell-frame-title"]') || row.querySelector('span[dir="auto"]') || row;
-            if (!titleContainer || titleContainer.querySelector(".wa-chat-country-flag")) return;
-
-            const flagSpan = document.createElement("span");
-            flagSpan.className = "wa-chat-country-flag";
-            flagSpan.textContent = ` ${country.flag}`;
-            flagSpan.title = `${country.countryZh} (${country.countryEn}) | ${country.currency}`;
-            titleContainer.appendChild(flagSpan);
-            row.dataset.waCountryHooked = "1";
-        });
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.renderChatListCountryBadges) {
+            LingoPlatform.renderChatListCountryBadges(
+                typeof parseCountryFromPhone === "function" ? parseCountryFromPhone : null
+            );
+        }
     }
 
     async function loadSettings() {
@@ -680,7 +698,10 @@
     function handleCaptureScroll(e) {
         if (!settings.enabled || settings.lazyTranslateViewport === false) return;
         const target = e.target;
-        if (target && target.nodeType === 1 && target.closest?.("#main")) {
+        const inChat = (typeof LingoPlatform !== "undefined" && LingoPlatform.isScrollTargetInChat)
+            ? LingoPlatform.isScrollTargetInChat(target)
+            : Boolean(target && target.nodeType === 1 && target.closest?.("#main"));
+        if (inChat) {
             onViewportScrollScan();
         }
     }
@@ -772,27 +793,14 @@
 
         // 只在会话面板内查找：文档级扫描会把侧栏、头部、输入框里的
         // 每一个 span[dir] 都当成候选（长聊天可达上千个），纯属浪费。
-        const root = document.getElementById("main") || document.body;
+        const root = (typeof LingoPlatform !== "undefined" && LingoPlatform.getChatRoot)
+            ? LingoPlatform.getChatRoot()
+            : (document.getElementById("main") || document.body);
         if (!root) return;
 
-        const bubbleCandidates = root.querySelectorAll(
-            'div[data-id], div[data-testid="msg-container"], div.message-in, div.message-out'
-        );
-        const bubbles = new Set();
-        for (const el of bubbleCandidates) {
-            if (el.closest("#side, [data-testid='chat-list'], [role='navigation'], footer, header, [data-testid='conversation-header']")) continue;
-            const canonical = el.closest('div[data-id]') || el.closest('div[data-testid="msg-container"]') || el;
-            if (!canonical.closest("#side, [data-testid='chat-list'], [role='navigation'], footer, header, [data-testid='conversation-header']")) {
-                bubbles.add(canonical);
-            }
-        }
-        // 兜底：若存在带 data-pre-plain-text 但无 data-id/msg-container 的行
-        for (const pre of root.querySelectorAll('[data-pre-plain-text]')) {
-            if (pre.closest("#side, [data-testid='chat-list'], [role='navigation'], footer, header, [data-testid='conversation-header']")) continue;
-            const canonical = pre.closest('div[data-id], div[data-testid="msg-container"], div[role="row"], div.message-in, div.message-out') || pre.parentElement;
-            if (canonical) bubbles.add(canonical);
-        }
-
+        const chronologicalBubbles = (typeof LingoPlatform !== "undefined" && LingoPlatform.collectMessageBubbles)
+            ? LingoPlatform.collectMessageBubbles(root)
+            : [];
         const stampSig = getSettingsStamp();
         const useLazy = settings.lazyTranslateViewport !== false && !force;
         const rootRect = root.getBoundingClientRect ? root.getBoundingClientRect() : null;
@@ -800,7 +808,6 @@
             ? { top: Math.max(0, rootRect.top), bottom: Math.min(window.innerHeight, rootRect.bottom) }
             : { top: 0, bottom: window.innerHeight };
 
-        const chronologicalBubbles = Array.from(bubbles);
         const indexMap = new Map();
         chronologicalBubbles.forEach((b, idx) => indexMap.set(b, idx));
 
@@ -829,6 +836,7 @@
                 processTranslatableTarget(bubble, body.span, {
                     role: "body",
                     mountContainer: body.mountContainer,
+                    insertAfter: body.insertAfter || null,
                     stampSig,
                     orderHint,
                     chronologicalBubbles
@@ -851,15 +859,13 @@
 
         let list = precomputedBubbles;
         if (!list) {
-            const root = document.getElementById("main");
+            const root = (typeof LingoPlatform !== "undefined" && LingoPlatform.getChatRoot)
+                ? LingoPlatform.getChatRoot()
+                : document.getElementById("main");
             if (!root) return "";
-            const set = new Set();
-            for (const el of root.querySelectorAll('div[data-id], div[data-testid="msg-container"], div.message-in, div.message-out')) {
-                if (el.closest("#side, [data-testid='chat-list'], [role='navigation'], footer, header, [data-testid='conversation-header']")) continue;
-                const canonical = el.closest('div[data-id]') || el.closest('div[data-testid="msg-container"]') || el;
-                set.add(canonical);
-            }
-            list = Array.from(set);
+            list = (typeof LingoPlatform !== "undefined" && LingoPlatform.collectMessageBubbles)
+                ? LingoPlatform.collectMessageBubbles(root)
+                : [];
         }
 
         let endIdx = list.length - 1;
@@ -909,15 +915,15 @@
         }
 
         const clone = el.cloneNode(true);
-        const stripSelectors = [
-            ".wa-trans-result", "[data-wa-trans]", ".wa-trans-text", ".wa-trans-badge",
-            ".wa-voice-panel", "[data-wa-voice]",
-            "[data-testid='msg-meta']", "[class*='bubble-meta']", "[data-icon]",
-            "span[role='button']:not([data-icon])", "button[class*='read-more']"
-        ];
-        if (options.excludeQuote) {
-            stripSelectors.push("[data-testid='quoted-message']", "[data-wa-quote-container='true']", ".quoted-mention");
-        }
+        const stripSelectors = (typeof LingoPlatform !== "undefined" && LingoPlatform.getMetaStripSelectors)
+            ? LingoPlatform.getMetaStripSelectors(options)
+            : [
+                ".wa-trans-result", "[data-wa-trans]", ".wa-trans-text", ".wa-trans-badge",
+                ".wa-voice-panel", "[data-wa-voice]",
+                "[data-testid='msg-meta']", "[class*='bubble-meta']", "[data-icon]",
+                "span[role='button']:not([data-icon])", "button[class*='read-more']",
+                ...(options.excludeQuote ? ["[data-testid='quoted-message']", "[data-wa-quote-container='true']", ".quoted-mention"] : [])
+            ];
         clone.querySelectorAll?.(stripSelectors.join(", ")).forEach(e => e.remove());
 
         clone.querySelectorAll?.("br").forEach(br => br.replaceWith("\n"));
@@ -931,145 +937,26 @@
         return cleaned;
     }
 
-    function collectLeafTextElements(root) {
-        if (!root) return [];
-        const rawNodes = [...root.querySelectorAll('span[dir="ltr"], span[dir="rtl"], span[dir="auto"], p[dir="ltr"], p[dir="rtl"], p[dir="auto"]')]
-            .filter(el => !el.closest('.wa-trans-result, [data-wa-trans], .wa-voice-panel, [data-wa-voice], [data-icon], [data-testid="msg-meta"], [class*="bubble-meta"]'));
-        return rawNodes.filter(el => {
-            if (rawNodes.some(other => other !== el && el.contains(other))) return false;
-            return Boolean(getCleanOriginalText(el));
-        });
-    }
-
     function findQuotedTarget(bubble) {
-        if (!bubble) return null;
-        let container = bubble.querySelector('[data-testid="quoted-message"]');
-
-        if (!container) {
-            const mention = bubble.querySelector('.quoted-mention');
-            if (mention && !mention.closest('.wa-trans-result, [data-wa-trans]')) {
-                const cand = mention.closest('[data-testid="quoted-message"], div[role="button"], div[class*="quoted"]') || mention.parentElement;
-                if (cand && cand !== bubble && bubble.contains(cand) && !cand.querySelector('[data-pre-plain-text]')) {
-                    container = cand;
-                }
-            }
-        }
-
-        if (!container) {
-            const btns = bubble.querySelectorAll('div[role="button"]');
-            for (const btn of btns) {
-                if (btn === bubble || btn.closest('[data-pre-plain-text]') || btn.querySelector('[data-pre-plain-text]')) continue;
-                if (btn.querySelector('[data-icon="audio-play"], [data-icon="audio-pause"], [data-icon="ptt-play"], [data-icon="ptt-pause"], [data-icon="media-play"], [data-icon="media-download"], audio, video, input[type="range"], [role="slider"]')) continue;
-                const btnText = (btn.textContent || "").trim();
-                if (/read\s*more|查看更多|展开/i.test(btnText) && btnText.length < 20) continue;
-                const label = btn.getAttribute("aria-label") || "";
-                const isQuotedLabel = /quoted|reply|引用|回复/i.test(label);
-                const leafs = collectLeafTextElements(btn);
-                if (isQuotedLabel || leafs.length >= 2) {
-                    container = btn;
-                    break;
-                }
-            }
-        }
-
-        if (!container || !bubble.contains(container)) return null;
-        container.dataset.waQuoteContainer = "true";
-
-        // 优先提取引用正文节点（跳过发送者名字）
-        const directMatches = [...container.querySelectorAll('[data-testid="quoted-msg-text"], span.quoted-mention')]
-            .filter(el => !el.closest('.wa-trans-result, [data-wa-trans]') && getCleanOriginalText(el));
-        if (directMatches.length > 0) {
-            const preferred = directMatches.find(el => el.matches('[data-testid="quoted-msg-text"]')) || directMatches[directMatches.length - 1];
-            return { container, span: preferred };
-        }
-
-        const leafs = collectLeafTextElements(container);
-        if (leafs.length >= 2) {
-            // 跳过首行发送者名字，取第一条包含实际文字内容的引用正文
-            for (let i = 1; i < leafs.length; i++) {
-                const txt = getCleanOriginalText(leafs[i]);
-                if (txt && !/^\d{1,2}:\d{2}$/.test(txt) && needsTranslation(txt)) {
-                    return { container, span: leafs[i] };
-                }
-            }
-            return { container, span: leafs[1] };
-        }
-
-        return null;
+        if (!bubble || typeof LingoPlatform === "undefined" || !LingoPlatform.findQuotedTarget) return null;
+        return LingoPlatform.findQuotedTarget(bubble, { getCleanOriginalText, needsTranslation });
     }
 
     function findBodyTarget(bubble) {
-        if (!bubble) return null;
-
-        const readMoreBtns = bubble.querySelectorAll(
-            'span[role="button"]:not([data-icon]), [class*="read-more"], button.read-more'
-        );
-        for (const readMoreBtn of readMoreBtns) {
-            if (readMoreBtn.closest('[data-wa-quote-container="true"], [data-testid="quoted-message"]')) continue;
-            const btnText = (readMoreBtn.innerText || readMoreBtn.textContent || "").trim();
-            if (/read\s*more|查看更多|展开|leer\s*m[aá]s|ler\s*mais|leia\s*mais|mehr anzeigen|voir plus/i.test(btnText)) {
-                try { readMoreBtn.click(); } catch (e) {}
-            }
-        }
-
-        const isExcluded = (el) => Boolean(el.closest(
-            '[data-testid="quoted-message"], [data-wa-quote-container="true"], .quoted-mention, ' +
-            '.wa-trans-result, [data-wa-trans], .wa-voice-panel, [data-wa-voice], ' +
-            '[data-testid="msg-meta"], [class*="bubble-meta"], header, footer, #side'
-        ));
-
-        const primarySelectors = [
-            '[data-pre-plain-text] span.selectable-text',
-            '[data-pre-plain-text]',
-        ];
-        for (const sel of primarySelectors) {
-            for (const el of bubble.querySelectorAll(sel)) {
-                if (isExcluded(el)) continue;
-                if (getCleanOriginalText(el, { excludeQuote: true })) {
-                    let mountContainer = el.closest('[class*="copyable-text"]') || el.parentElement || bubble;
-                    if (mountContainer.closest('[data-wa-quote-container="true"], [data-testid="quoted-message"]')) {
-                        mountContainer = bubble;
-                    }
-                    return { span: el, mountContainer };
-                }
-            }
-        }
-
-        const fallbackSelectors = [
-            'span.selectable-text',
-            'span.copyable-text',
-            'div.copyable-text span[dir]',
-            'div.copyable-text p',
-            'p.selectable-text',
-            'span._ao3e',
-            'span[dir="ltr"]',
-            'span[dir="rtl"]',
-            'p[dir="ltr"]',
-            'p[dir="rtl"]',
-        ];
-        for (const sel of fallbackSelectors) {
-            for (const el of bubble.querySelectorAll(sel)) {
-                if (isExcluded(el) || el.closest('button, [role="button"]')) continue;
-                if (getCleanOriginalText(el, { excludeQuote: true })) {
-                    let mountContainer = el.closest('[class*="copyable-text"]') || el.parentElement || bubble;
-                    if (mountContainer.closest('[data-wa-quote-container="true"], [data-testid="quoted-message"]')) {
-                        mountContainer = bubble;
-                    }
-                    return { span: el, mountContainer };
-                }
-            }
-        }
-
-        return null;
+        if (!bubble || typeof LingoPlatform === "undefined" || !LingoPlatform.findBodyTarget) return null;
+        return LingoPlatform.findBodyTarget(bubble, { getCleanOriginalText });
     }
 
     function findExistingTranslation(bubble, mountContainer, role) {
         if (role === "quote") {
             return (mountContainer || bubble).querySelector('.wa-trans-result[data-wa-trans="quote"]');
         }
+        const isQuote = (el) => (typeof LingoPlatform !== "undefined" && LingoPlatform.isQuoteAncestor)
+            ? LingoPlatform.isQuoteAncestor(el)
+            : Boolean(el.closest('[data-wa-quote-container="true"], [data-testid="quoted-message"]'));
         const candidates = bubble.querySelectorAll('.wa-trans-result[data-wa-trans="body"], .wa-trans-result[data-wa-trans="true"]');
         for (const el of candidates) {
-            if (!el.closest('[data-wa-quote-container="true"], [data-testid="quoted-message"]')) {
+            if (!isQuote(el)) {
                 return el;
             }
         }
@@ -1079,7 +966,7 @@
     /**
      * 处理单个可翻译目标（支持消息正文与引用回复内容独立翻译）
      */
-    function processTranslatableTarget(bubble, span, { role = "body", mountContainer = null, stampSig = "", orderHint = null, chronologicalBubbles = null } = {}) {
+    function processTranslatableTarget(bubble, span, { role = "body", mountContainer = null, insertAfter = null, stampSig = "", orderHint = null, chronologicalBubbles = null } = {}) {
         if (!bubble || !span) return null;
 
         // 已按当前设置处理过、且文本没变：直接返回，不再 clone / 正则 / 查询。
@@ -1123,7 +1010,7 @@
         if (translationCache.has(cacheKey)) {
             cacheStats.hits++;
             console.debug("[LingoWA] 缓存命中", { hits: cacheStats.hits, requests: cacheStats.requests });
-            injectTranslationUI(bubble, span, translationCache.get(cacheKey), rawText.length, { role, mountContainer });
+            injectTranslationUI(bubble, span, translationCache.get(cacheKey), rawText.length, { role, mountContainer, insertAfter });
             return rawText;
         }
 
@@ -1133,7 +1020,7 @@
         }
 
         const context = collectConversationContext(bubble, 4, chronologicalBubbles);
-        const targetDesc = { bubble, span, rawText, role, mountContainer, context, orderHint };
+        const targetDesc = { bubble, span, rawText, role, mountContainer, insertAfter, context, orderHint };
         if (pendingTranslations.has(cacheKey)) {
             const waiting = pendingTranslations.get(cacheKey);
             if (!waiting.some(item => item.span === span && item.role === role)) {
@@ -1182,7 +1069,7 @@
                 if (translationCache.has(cacheKey)) {
                     const cached = translationCache.get(cacheKey);
                     for (const t of liveTargets) {
-                        injectTranslationUI(t.bubble, t.span, cached, t.rawText.length, { role: t.role, mountContainer: t.mountContainer });
+                        injectTranslationUI(t.bubble, t.span, cached, t.rawText.length, { role: t.role, mountContainer: t.mountContainer, insertAfter: t.insertAfter });
                     }
                     pendingTranslations.delete(cacheKey);
                     continue;
@@ -1199,7 +1086,7 @@
                             const finalTargets = pendingTranslations.get(cacheKey) || liveTargets;
                             for (const t of finalTargets) {
                                 if (t.bubble?.isConnected && t.span?.isConnected) {
-                                    injectTranslationUI(t.bubble, t.span, rawText, t.rawText.length, { role: t.role, mountContainer: t.mountContainer });
+                                    injectTranslationUI(t.bubble, t.span, rawText, t.rawText.length, { role: t.role, mountContainer: t.mountContainer, insertAfter: t.insertAfter });
                                 }
                             }
                             continue;
@@ -1213,7 +1100,7 @@
 
                     if (translated) {
                         translationCache.set(cacheKey, translated);
-                        // 内存缓存设上限，长时间开着 WhatsApp 不会无限增长。
+                        // 内存缓存设上限，长时间开着聊天网页不会无限增长。
                         if (translationCache.size > 3000) {
                             const iterator = translationCache.keys();
                             for (let i = 0; i < 1000; i++) {
@@ -1228,7 +1115,7 @@
                             const finalTargets = pendingTranslations.get(cacheKey) || liveTargets;
                             for (const t of finalTargets) {
                                 if (t.bubble?.isConnected && t.span?.isConnected) {
-                                    injectTranslationUI(t.bubble, t.span, translated, t.rawText.length, { role: t.role, mountContainer: t.mountContainer });
+                                    injectTranslationUI(t.bubble, t.span, translated, t.rawText.length, { role: t.role, mountContainer: t.mountContainer, insertAfter: t.insertAfter });
                                 }
                             }
                         }
@@ -1238,7 +1125,7 @@
                     if (/扩展已更新|Extension context invalidated/.test(err.message || '')) {
                         settings.enabled = false;
                         translationQueue.length = 0;
-                        showTranslationPreview('扩展已更新，请刷新 WhatsApp 网页后继续翻译');
+                        showTranslationPreview('扩展已更新，请刷新当前聊天网页后继续翻译');
                         break;
                     }
                     console.warn("[LingoWA] 气泡翻译异常:", err.message);
@@ -1272,18 +1159,9 @@
     }
 
     function isOutboundBubble(bubble) {
-        const msgId = bubble.getAttribute?.("data-id") || bubble.dataset?.id || "";
-        if (msgId.startsWith("true_")) return true;
-        if (msgId.startsWith("false_")) return false;
-
-        const classStr = bubble.className || "";
-        if (classStr.includes("message-out")) return true;
-        if (classStr.includes("message-in")) return false;
-
-        if (bubble.querySelector('[data-icon="msg-check"], [data-icon="msg-dblcheck"], [data-icon="msg-time"]')) {
-            return true;
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.isOutboundBubble) {
+            return LingoPlatform.isOutboundBubble(bubble);
         }
-
         return false;
     }
 
@@ -1320,7 +1198,11 @@
         const container = role === "quote"
             ? (mountContainer || targetSpan.parentElement || bubble)
             : (mountContainer || targetSpan.closest?.('[class*="copyable-text"]') || bubble.querySelector('[class*="copyable-text"]') || targetSpan.parentElement || bubble);
-        container.appendChild(transDiv);
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.mountTranslationNode) {
+            LingoPlatform.mountTranslationNode(container, transDiv, options);
+        } else {
+            container.appendChild(transDiv);
+        }
         markSpanSettled(targetSpan, "translated");
     }
 
@@ -1417,11 +1299,10 @@
 
     function getVoiceMessageKey(bubble) {
         if (!bubble) return "";
-        const msgId = bubble.getAttribute?.("data-id") || bubble.dataset?.id || "";
-        if (msgId) return msgId;
-        const meta = (bubble.querySelector('[data-testid="msg-meta"], [class*="bubble-meta"]')?.textContent || "").trim();
-        const src = bubble.querySelector("audio")?.src || "";
-        return (activeClientKey || "chat") + "|" + meta + "|" + src;
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.getVoiceMessageKey) {
+            return LingoPlatform.getVoiceMessageKey(bubble, activeClientKey);
+        }
+        return "";
     }
 
     function getVoiceCacheKey(voiceKey) {
@@ -1434,64 +1315,22 @@
     }
 
     function findVoiceBubbleElements(bubble) {
-        if (!bubble) return null;
-        const hasAudioMarker = Boolean(
-            bubble.querySelector(
-                '[data-testid="audio-player"], [data-testid="ptt-player"], ' +
-                '[data-testid="audio-play"], [data-testid="ptt-play"], ' +
-                'span[data-icon="audio-play"], span[data-icon="audio-pause"], ' +
-                'span[data-icon="ptt-play"], span[data-icon="ptt-pause"], ' +
-                'button[aria-label*="voice message" i], button[aria-label*="语音消息"], ' +
-                'button[aria-label*="Play voice" i], button[aria-label*="播放语音"], audio'
-            )
-        );
-        if (!hasAudioMarker) {
-            if (bubble.querySelector('[data-icon="media-play"], [data-testid="media-play"], video')) {
-                return null;
-            }
-            const hasSlider = Boolean(bubble.querySelector('input[type="range"], [role="slider"]'));
-            const hasBtn = Boolean(bubble.querySelector("button"));
-            if (!hasSlider || !hasBtn) return null;
-        }
-
-        const playBtn =
-            bubble.querySelector('[data-testid="audio-play"], [data-testid="ptt-play"], button[aria-label*="voice message" i], button[aria-label*="语音消息"], button[aria-label*="Play voice" i], button[aria-label*="播放语音"]') ||
-            bubble.querySelector('span[data-icon="audio-play"], span[data-icon="ptt-play"]')?.closest('button, [role="button"]') ||
-            null;
-        const pauseBtn =
-            bubble.querySelector('span[data-icon="audio-pause"], span[data-icon="ptt-pause"]')?.closest('button, [role="button"]') ||
-            null;
-        const audioEl = bubble.querySelector("audio");
-        const playerRoot = bubble.querySelector('[data-testid="audio-player"], [data-testid="ptt-player"]');
-        const anchor = playerRoot || playBtn || pauseBtn || audioEl || bubble.querySelector('input[type="range"], [role="slider"]');
-        if (!anchor) return null;
-
-        let container = anchor.parentElement || bubble;
-        // 避免将面板挂载在横向 flex 容器内导致与波形图并排挤压
-        for (let depth = 0; depth < 3 && container && container !== bubble; depth++) {
-            const parent = container.parentElement;
-            if (!parent || !bubble.contains(parent)) break;
-            try {
-                const style = window.getComputedStyle(container);
-                if (style.display.includes("flex") && style.flexDirection === "row") {
-                    container = parent;
-                    continue;
-                }
-            } catch (_) {}
-            break;
-        }
-        if (!container || !bubble.contains(container)) container = bubble;
-
-        return { playBtn, pauseBtn, audioEl, playerRoot, container };
+        if (!bubble || typeof LingoPlatform === "undefined" || !LingoPlatform.findVoiceBubbleElements) return null;
+        return LingoPlatform.findVoiceBubbleElements(bubble);
     }
 
     function seedVoiceBaselineForChat(chatKey) {
         if (!chatKey) return;
         voiceBaselineChatKey = chatKey;
         initialChatVoiceIds.clear();
-        const root = document.getElementById("main");
+        const root = (typeof LingoPlatform !== "undefined" && LingoPlatform.getChatRoot)
+            ? LingoPlatform.getChatRoot()
+            : document.getElementById("main");
         if (!root) return;
-        for (const el of root.querySelectorAll('div[data-id], div[data-testid="msg-container"], div.message-in, div.message-out')) {
+        const bubbles = (typeof LingoPlatform !== "undefined" && LingoPlatform.collectMessageBubbles)
+            ? LingoPlatform.collectMessageBubbles(root)
+            : [];
+        for (const el of bubbles) {
             if (findVoiceBubbleElements(el)) {
                 const key = getVoiceMessageKey(el);
                 if (key) initialChatVoiceIds.add(key);
@@ -1666,11 +1505,13 @@
     }
 
     function handleManualVoicePlayed(blobUrl) {
-        const root = document.getElementById("main");
+        const root = (typeof LingoPlatform !== "undefined" && LingoPlatform.getChatRoot)
+            ? LingoPlatform.getChatRoot()
+            : document.getElementById("main");
         if (!root) return;
-        const playingBtn = root.querySelector('span[data-icon="audio-pause"], span[data-icon="ptt-pause"]');
-        const bubble = playingBtn?.closest('div[data-id], div[data-testid="msg-container"], div.message-in, div.message-out') ||
-            lastManualClickedVoiceBubble;
+        const bubble = ((typeof LingoPlatform !== "undefined" && LingoPlatform.findPlayingVoiceBubble)
+            ? LingoPlatform.findPlayingVoiceBubble(root)
+            : null) || lastManualClickedVoiceBubble;
         if (!bubble) return;
 
         const voiceKey = getVoiceMessageKey(bubble);
@@ -1734,9 +1575,13 @@
         }
 
         // 避免其它正在播放的语音干扰本次静默捕获
-        const root = document.getElementById("main") || document;
-        for (const activePause of root.querySelectorAll('span[data-icon="audio-pause"], span[data-icon="ptt-pause"]')) {
-            const btn = activePause.closest('button, [role="button"]');
+        const root = (typeof LingoPlatform !== "undefined" && LingoPlatform.getChatRoot)
+            ? LingoPlatform.getChatRoot()
+            : (document.getElementById("main") || document);
+        const pauseBtns = (typeof LingoPlatform !== "undefined" && LingoPlatform.findAllActivePauseButtons)
+            ? LingoPlatform.findAllActivePauseButtons(root)
+            : [];
+        for (const btn of pauseBtns) {
             if (btn && !bubble.contains(btn)) {
                 try { btn.click(); } catch (_) {}
             }
@@ -1751,7 +1596,9 @@
         } finally {
             // 若静默触发导致界面按钮切换为暂停态，将其还原
             setTimeout(() => {
-                const pauseNow = bubble.querySelector('span[data-icon="audio-pause"], span[data-icon="ptt-pause"]')?.closest('button, [role="button"]');
+                const pauseNow = (typeof LingoPlatform !== "undefined" && LingoPlatform.findBubblePauseButton)
+                    ? LingoPlatform.findBubblePauseButton(bubble)
+                    : null;
                 if (pauseNow) {
                     try { pauseNow.click(); } catch (_) {}
                 }
@@ -1795,7 +1642,7 @@
                 setVoicePanelLoading(panel, t("voice_transcribing"));
                 const audioBase64 = arrayBufferToBase64(captured.buffer);
                 const sttResp = await new Promise((resolve, reject) => {
-                    if (!chrome.runtime?.id) return reject(new Error("扩展已更新，请刷新 WhatsApp 网页"));
+                    if (!chrome.runtime?.id) return reject(new Error("扩展已更新，请刷新当前网页"));
                     chrome.runtime.sendMessage({
                         type: "TRANSCRIBE_AUDIO",
                         audioBase64,
@@ -1868,10 +1715,13 @@
     // ─── 输入框绑定与发送 ──────────────────────────────────────────
     function setupInputListener() {
         const checkAndBind = () => {
+            if (typeof LingoPlatform !== "undefined" && LingoPlatform.applyRootAttributes) {
+                LingoPlatform.applyRootAttributes();
+            }
             const inputBox = getInputBox();
             document.getElementById("wa-translate-send-floating")?.remove();
+            injectInputActionBar(inputBox);
             if (inputBox) {
-                injectInputActionBar(inputBox);
                 injectInlineTranslateButton(inputBox);
 
                 if (!inputBox.dataset.waTransHooked) {
@@ -1939,17 +1789,47 @@
 
     // ─── 输入框上方操作栏 ─────────────────────────────────────────
     function injectInputActionBar(inputBox) {
-        const footer = inputBox.closest("footer") || inputBox.parentElement;
-        if (!footer || document.getElementById("wa-trade-action-bar")) return;
+        const mount = (typeof LingoPlatform !== "undefined" && LingoPlatform.getActionBarMountTarget)
+            ? LingoPlatform.getActionBarMountTarget(inputBox)
+            : null;
+        if (!mount || !mount.parent) {
+            const existing = document.getElementById("wa-trade-action-bar");
+            if (existing) existing.style.display = "none";
+            document.documentElement?.classList?.remove("lw-has-action-bar");
+            return;
+        }
 
-        const bar = document.createElement("div");
-        bar.className = "wa-trade-action-bar";
+        let bar = document.getElementById("wa-trade-action-bar");
+        if (bar) {
+            bar.style.display = "";
+            const isReadOnly = Boolean(mount.isReadOnly);
+            bar.classList.toggle("is-readonly", isReadOnly);
+            const hideReadOnly = (el) => { if (el) el.style.display = isReadOnly ? "none" : ""; };
+            hideReadOnly(bar.querySelector(".wa-btn-lang-select"));
+            hideReadOnly(bar.querySelector("#wa-toolbar-send-translated"));
+            hideReadOnly(bar.querySelector(".wa-btn-captions"));
+
+            const needsMove = mount.floating
+                ? (bar.parentElement !== mount.parent)
+                : (bar.parentElement !== mount.parent || (mount.before && bar.nextElementSibling !== mount.before));
+            if (needsMove) {
+                mount.parent.insertBefore(bar, mount.before || null);
+            }
+            if (typeof LingoPlatform !== "undefined" && LingoPlatform.syncFloatingLayout) {
+                LingoPlatform.syncFloatingLayout();
+            }
+            return;
+        }
+
+        bar = document.createElement("div");
+        bar.className = `wa-trade-action-bar${mount.isReadOnly ? " is-readonly" : ""}`;
         bar.id = "wa-trade-action-bar";
 
         // 1. 品牌标识
+        const isTg = typeof LingoPlatform !== "undefined" && LingoPlatform.isTelegram && LingoPlatform.isTelegram();
         const brandTag = document.createElement("div");
         brandTag.className = "wa-trade-brand-pendant";
-        brandTag.innerHTML = `<span class="pendant-mark">L</span><span>LingoWA</span>`;
+        brandTag.innerHTML = `<span class="pendant-mark">L</span><span class="pendant-label">${isTg ? "LingoWA · TG" : "LingoWA"}</span>`;
         brandTag.title = "LingoWA 翻译助手";
 
         // 2. 全局开关
@@ -2041,14 +1921,18 @@
 
 
 
-        if (footer && footer.parentElement) {
-            const existingBar = footer.parentElement.querySelector("#wa-trade-action-bar");
-            if (existingBar && existingBar !== bar) existingBar.remove();
-            footer.parentElement.insertBefore(bar, footer);
-        } else if (footer) {
-            const existingBar = footer.querySelector("#wa-trade-action-bar");
-            if (existingBar && existingBar !== bar) existingBar.remove();
-            footer.insertBefore(bar, footer.firstChild);
+        if (mount.isReadOnly) {
+            langSelect.style.display = "none";
+            sendTransBtn.style.display = "none";
+            captionsBtn.style.display = "none";
+        }
+
+        document.querySelectorAll("#wa-trade-action-bar").forEach(el => {
+            if (el !== bar) el.remove();
+        });
+        mount.parent.insertBefore(bar, mount.before || null);
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.syncFloatingLayout) {
+            LingoPlatform.syncFloatingLayout();
         }
     }
 
@@ -2060,7 +1944,9 @@
             document.querySelectorAll(".wa-inline-translate-btn").forEach(b => b.remove());
             return;
         }
-        const pill = inputBox.closest('div[role="textbox"]')?.parentElement;
+        const pill = (typeof LingoPlatform !== "undefined" && LingoPlatform.getInlineButtonContainer)
+            ? LingoPlatform.getInlineButtonContainer(inputBox)
+            : inputBox.closest('div[role="textbox"]')?.parentElement;
         if (!pill || pill.querySelector(".wa-inline-translate-btn")) return;
 
         const inlineBtn = document.createElement("button");
@@ -2102,12 +1988,10 @@
     }
 
     function getInputBox() {
-        return (
-            document.querySelector('footer div[contenteditable="true"]') ||
-            document.querySelector('div[contenteditable="true"][role="textbox"]') ||
-            document.querySelector('div[data-tab="10"][contenteditable="true"]') ||
-            document.querySelector('div[contenteditable="true"][data-lexical-editor="true"]')
-        );
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.getInputBox) {
+            return LingoPlatform.getInputBox();
+        }
+        return null;
     }
 
     let isSendingTranslated = false;
@@ -2119,6 +2003,7 @@
      * 输入框回车事件拦截：任意语言自动翻译后发送
      */
     async function onInputKeydown(e) {
+        if (isDispatchingNativeSend) return;
         if (getInputBox()?.dataset.waCustomerSending === 'true') return;
         if (isSendingTranslated) {
             if (e.key === 'Enter' && !e.shiftKey && getInputBox()?.contains(e.target)) {
@@ -2147,7 +2032,7 @@
             return;
         }
 
-        if (e.key !== "Enter" || e.shiftKey || !settings.enabled) return;
+        if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !settings.enabled) return;
 
         if (text.trim()) {
             e.preventDefault();
@@ -2160,11 +2045,11 @@
     // 原生发送保持原文发送；显式翻译入口负责翻译，避免英文发送依赖 AI 服务。
     function onDocumentClickSendInterceptor(e) {
         if (isDispatchingNativeSend || !isSendingTranslated) return;
-        const sendBtn = e.target.closest?.(
-            '[data-testid="compose-btn-send"], [aria-label="发送"], [aria-label="Send"], span[data-icon*="send"]'
-        );
+        const isSendBtn = (typeof LingoPlatform !== "undefined" && LingoPlatform.isSendButtonTarget)
+            ? LingoPlatform.isSendButtonTarget(e.target)
+            : Boolean(e.target.closest?.('[data-testid="compose-btn-send"], [aria-label="发送"], [aria-label="Send"], span[data-icon*="send"]'));
         // 翻译进行中防止原文与译文重复发送；内部译文发送仍正常放行。
-        if (sendBtn && getInputBox()) {
+        if (isSendBtn && getInputBox()) {
             e.preventDefault();
             e.stopImmediatePropagation();
         }
@@ -2332,33 +2217,18 @@
      * 仍拿到旧文本；因此判定成败必须异步复查，否则会把成功当失败再写一遍。
      */
     async function setInputBoxContent(inputBox, text) {
-        if (!inputBox) return false;
-        try { inputBox.focus(); } catch (e) {}
-
-        const expectedContent = normalizeInputEditorText(text);
-        if (!expectedContent) return clearInputBoxContent(inputBox);
-        // 原文与译文相同时保留编辑器状态，避免无意义粘贴引发发送状态异常。
-        if (readInputBoxText(inputBox) === expectedContent) return true;
-
-        // 使用浏览器原生编辑命令更新选区与正文，不再先派发合成粘贴事件。
-        // 合成 paste 可能使用 Lexical 中尚未同步的旧光标，从而把译文追加到原文。
-        if (document.activeElement !== inputBox) {
-            console.warn('[LingoWA] 替换已停止：输入框未获得焦点', {editor:inputBox.tagName,active:document.activeElement?.tagName});
-            return false;
+        if (typeof LingoPlatform !== "undefined" && LingoPlatform.setInputBoxContent) {
+            return await LingoPlatform.setInputBoxContent(inputBox, text, {
+                normalizeInputEditorText,
+                clearInputBoxContent,
+                readInputBoxText,
+                selectInputBoxContents,
+                isComposerSelectionComplete,
+                waitForInputBoxText,
+                sleep
+            });
         }
-        // 让 Lexical 自己处理全选，DOM Range 会被它的旧选区状态在下一帧折叠。
-        const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
-        inputBox.dispatchEvent(new KeyboardEvent('keydown', {
-            key: 'a', code: 'KeyA', keyCode: 65, which: 65,
-            metaKey: isMac, ctrlKey: !isMac, bubbles: true, cancelable: true
-        }));
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        if (document.activeElement !== inputBox || !isComposerSelectionComplete(inputBox)) {
-            console.warn('[LingoWA] 替换已停止：正文选区不完整');
-            return false;
-        }
-        try { const applied=document.execCommand('insertText', false, String(text)); console.debug('[LingoWA] 原生替换结果', {applied}); } catch (e) { return false; }
-        return await waitForInputBoxText(inputBox, expectedContent, 800);
+        return false;
     }
 
     function isComposerSelectionComplete(inputBox) {
@@ -2413,9 +2283,10 @@
 
     async function simulateSend() {
         for (let i = 0; i < 20; i++) {
-            const footer = getInputBox()?.closest('footer') || document.querySelector('#main') || document;
-            const sendBtn = footer?.querySelector('[aria-label="发送"],[aria-label="Send"],[data-testid="compose-btn-send"]') ||
-                footer?.querySelector('span[data-icon*="send"]')?.closest('button,[role="button"]');
+            const inputBox = getInputBox();
+            const sendBtn = (typeof LingoPlatform !== "undefined" && LingoPlatform.findSendButton)
+                ? LingoPlatform.findSendButton(inputBox)
+                : null;
 
             if (sendBtn) {
                 console.log("[LingoWA] 匹配到发送按钮，执行点击发送");
@@ -2427,6 +2298,28 @@
                     if (!readInputBoxText(getInputBox())) return true;
                 }
                 return false;
+            }
+            if (i === 1 && !sendBtn && inputBox && typeof LingoPlatform !== "undefined" && LingoPlatform.isTelegram && LingoPlatform.isTelegram()) {
+                try {
+                    inputBox.dispatchEvent(new InputEvent("input", { bubbles: true, cancelable: true }));
+                } catch (_) {}
+            }
+            // Telegram 兜底：若未找到发送按钮，尝试派发一次原生 Enter
+            if (i === 4 && inputBox && typeof LingoPlatform !== "undefined" && LingoPlatform.isTelegram && LingoPlatform.isTelegram()) {
+                isDispatchingNativeSend = true;
+                try {
+                    inputBox.focus();
+                    inputBox.dispatchEvent(new KeyboardEvent("keydown", {
+                        key: "Enter", code: "Enter", keyCode: 13, which: 13,
+                        bubbles: true, cancelable: true
+                    }));
+                } finally {
+                    isDispatchingNativeSend = false;
+                }
+                for (let check = 0; check < 15; check++) {
+                    await sleep(80);
+                    if (!readInputBoxText(getInputBox())) return true;
+                }
             }
             await sleep(100);
         }
@@ -2595,7 +2488,7 @@
         };
         head.append(title, minimize, close);
         const frame = document.createElement('iframe');
-        frame.title = '双向字幕与音频控制'; frame.src = chrome.runtime.getURL('captions/captions.html') + '?embedded=1';
+        frame.title = '双向字幕与音频控制'; frame.src = chrome.runtime.getURL('captions/captions.html') + '?embedded=1&origin=' + encodeURIComponent(location.origin);
         frame.allow = 'microphone; display-capture';
         panel.append(head, frame); document.body.append(panel);
     }

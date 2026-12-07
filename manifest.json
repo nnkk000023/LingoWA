@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "LingoWA · WhatsApp 实时翻译与语音助手",
-  "version": "3.0.0",
-  "description": "WhatsApp Web 实时双向翻译与语音转文字助手，支持 DeepSeek AI / Google / DeepL 及多种语音识别服务",
+  "name": "LingoWA · WhatsApp & Telegram 实时翻译与语音助手",
+  "version": "3.1.0",
+  "description": "WhatsApp Web & Telegram Web (A/K) 实时双向翻译与语音转文字助手，支持 DeepSeek AI / Google / DeepL 及多种语音识别服务",
   "author": "nnkk000023",
   "homepage_url": "https://github.com/nnkk000023/LingoWA",
   "permissions": [
@@ -10,6 +10,7 @@
   ],
   "host_permissions": [
     "https://web.whatsapp.com/*",
+    "https://web.telegram.org/*",
     "https://api.deepseek.com/*",
     "https://api.groq.com/*",
     "https://api.siliconflow.cn/*",
@@ -40,7 +41,8 @@
   "content_scripts": [
     {
       "matches": [
-        "https://web.whatsapp.com/*"
+        "https://web.whatsapp.com/*",
+        "https://web.telegram.org/*"
       ],
       "js": [
         "captions/engine.js",
@@ -53,12 +55,14 @@
     },
     {
       "matches": [
-        "https://web.whatsapp.com/*"
+        "https://web.whatsapp.com/*",
+        "https://web.telegram.org/*"
       ],
       "js": [
         "utils/i18n.js",
         "utils/country-data.js",
         "utils/translator.js",
+        "utils/platform-adapter.js",
         "content.js"
       ],
       "css": [
@@ -74,14 +78,14 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "LingoWA · WhatsApp 实时翻译与语音助手"
+    "default_title": "LingoWA · WhatsApp & Telegram 实时翻译与语音助手"
   },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "version_name": "3.0.0 · 独立本地版",
+  "version_name": "3.1.0 · WhatsApp & Telegram 独立本地版",
   "web_accessible_resources": [
     {
       "resources": [
@@ -91,7 +95,8 @@
         "captions/engine.js"
       ],
       "matches": [
-        "https://web.whatsapp.com/*"
+        "https://web.whatsapp.com/*",
+        "https://web.telegram.org/*"
       ]
     }
   ]

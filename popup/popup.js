@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function notifyContentScript(message) {
-    chrome.tabs.query({ url: 'https://web.whatsapp.com/*' }, (tabs) => {
+    chrome.tabs.query({ url: ['https://web.whatsapp.com/*', 'https://web.telegram.org/*'] }, (tabs) => {
         tabs.forEach((tab) => {
             chrome.tabs.sendMessage(tab.id, message).catch(() => {});
         });

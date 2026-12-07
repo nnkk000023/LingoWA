@@ -1,11 +1,23 @@
-/* LingoWA 通话字幕面板 3.0.0
+/* LingoWA 通话字幕面板 3.1.0
  * 声音来源优先级：
  * 1. WhatsApp 通话本身的两路声音（由页面内桥接提供，已消除回声，无需耳机、无需共享窗口）；
  * 2. 接不上时退回“共享当前标签页”方式。
  * 识别逻辑在 engine.js；这里只负责界面、翻译和记录。 */
 'use strict';
 const $ = id => document.getElementById(id);
-const WA_ORIGIN = 'https://web.whatsapp.com';
+const ALLOWED_ORIGINS = new Set(['https://web.whatsapp.com', 'https://web.telegram.org']);
+const PARENT_ORIGIN = (() => {
+    try {
+        const paramOrigin = new URLSearchParams(location.search).get('origin');
+        if (paramOrigin && ALLOWED_ORIGINS.has(paramOrigin)) return paramOrigin;
+        if (document.referrer) {
+            const refOrigin = new URL(document.referrer).origin;
+            if (ALLOWED_ORIGINS.has(refOrigin)) return refOrigin;
+        }
+    } catch (_) {}
+    return 'https://web.whatsapp.com';
+})();
+const PLATFORM_LABEL = PARENT_ORIGIN.includes('telegram') ? 'Telegram' : 'WhatsApp';
 let session = null;
 const records = [];
 // 识别语言 → 翻译语言代码
@@ -22,7 +34,7 @@ function setStatus(text) { $('status').textContent = text; }
 function running(on, only) { document.body?.classList?.toggle('running', on); document.body?.classList?.toggle('remote-only', Boolean(on && only)); }
 function mode() { return $('mode')?.value === 'both' ? 'both' : 'remote'; }
 function embedded() { try { return window.parent && window.parent !== window; } catch (_) { return false; } }
-function toParent(cmd) { try { window.parent.postMessage({type:'WAT_BRIDGE_CMD', cmd}, WA_ORIGIN); } catch (_) {} }
+function toParent(cmd) { try { window.parent.postMessage({type:'WAT_BRIDGE_CMD', cmd}, PARENT_ORIGIN); } catch (_) {} }
 
 function release(s) {
     s.cancelled = true;
@@ -106,15 +118,15 @@ function onEvent(s, e) {
         case 'mode': s.mode = e.mode; running(true, e.mode !== 'both'); break;
         case 'silent': notice(s.source === 'call'
             ? '20 秒内没有听到客户的声音：请确认通话已经接通，对方在说话。'
-            : '20 秒内没有收到 WhatsApp 标签页的声音：请确认通话在这个标签页里进行，并在共享时打开了“同时共享标签页音频”。'); break;
+            : `20 秒内没有收到 ${PLATFORM_LABEL} 标签页的声音：请确认通话在这个标签页里进行，并在共享时打开了“同时共享标签页音频”。`); break;
         case 'fatal': stop(e.text + '已停止字幕。'); break;
         case 'ended': stop('通话已结束，字幕已停止。'); break;
     }
 }
 function readyNotice(s) {
     if (s.source === 'call') notice(s.mode === 'both'
-        ? '已接入 WhatsApp 通话声音（无需耳机）。谁说话就识别谁，客户优先。字幕只在本机显示，不保存录音。'
-        : '已接入 WhatsApp 通话声音，正在识别客户的话。字幕只在本机显示，不保存录音，可以点“收起”。');
+        ? `已接入 ${PLATFORM_LABEL} 通话声音（无需耳机）。谁说话就识别谁，客户优先。字幕只在本机显示，不保存录音。`
+        : `已接入 ${PLATFORM_LABEL} 通话声音，正在识别客户的话。字幕只在本机显示，不保存录音，可以点“收起”。`);
     else notice(s.mode === 'both'
         ? '共享标签页方式：谁说话就识别谁，客户优先。此方式外放时麦克风可能录到客户声音，已自动过滤重复内容。'
         : '正在识别客户的话。字幕只在本机显示，不保存录音，可以点“收起”。');
@@ -135,7 +147,7 @@ function tryBridge(s) {
     });
 }
 window.addEventListener('message', event => {
-    if (event.source !== window.parent || event.origin !== WA_ORIGIN) return;
+    if (event.source !== window.parent || !ALLOWED_ORIGINS.has(event.origin)) return;
     const data = event.data;
     if (data?.type === 'STOP_CALL_CAPTIONS') return stop();
     if (data?.type === 'WAT_BRIDGE_EVENT' && session && data.id === session.id) session.onBridge?.(data.event);
@@ -151,7 +163,7 @@ async function startShareTab(s) {
     });
     if (s.cancelled) { remote.getTracks().forEach(t => t.stop()); return; }
     s.streams.push(remote);
-    if (remote.getVideoTracks()[0]?.getSettings().displaySurface !== 'browser') throw Error('请选择 WhatsApp 所在的浏览器标签页，而不是整个屏幕或窗口');
+    if (remote.getVideoTracks()[0]?.getSettings().displaySurface !== 'browser') throw Error(`请选择 ${PLATFORM_LABEL} 所在的浏览器标签页，而不是整个屏幕或窗口`);
     const remoteTrack = remote.getAudioTracks()[0];
     if (!remoteTrack) throw Error('未获得标签页音频，请重新开始并打开“同时共享标签页音频”');
     let micTrack = null;
@@ -197,7 +209,7 @@ async function start() {
             if (ok) { readyNotice(s); return; }
         }
         setStatus('等待共享标签页');
-        notice('没有接入到 WhatsApp 通话声音，请在弹窗中选择当前标签页并打开“同时共享标签页音频”。');
+        notice(`没有接入到 ${PLATFORM_LABEL} 通话声音，请在弹窗中选择当前标签页并打开“同时共享标签页音频”。`);
         await startShareTab(s);
         if (s.cancelled) return;
         readyNotice(s);

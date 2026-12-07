@@ -11,6 +11,10 @@
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
 const DEEPSEEK_MODELS = ['deepseek-chat', 'deepseek-reasoner'];
 const DEEPSEEK_DEFAULT_MODEL = 'deepseek-chat';
+const SUPPORTED_TAB_URLS = ['https://web.whatsapp.com/*', 'https://web.telegram.org/*'];
+function isSupportedPageUrl(url) {
+    return Boolean(url && (url.startsWith('https://web.whatsapp.com/') || url.startsWith('https://web.telegram.org/')));
+}
 
 // 三路有限并发：发送和字幕优先，历史消息后处理；仅遇到真实 429 时退避。
 let managedQueue = [];
@@ -430,12 +434,12 @@ function getSettings() {
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.type === "OPEN_CAPTIONS") {
-        chrome.tabs.query({url:'https://web.whatsapp.com/*'}, tabs => {
+        chrome.tabs.query({url: SUPPORTED_TAB_URLS}, tabs => {
             const tab = tabs.find(t => t.active) || tabs[0];
-            if (!tab) { sendResponse({error:'请先打开 WhatsApp 网页，并在通话页面启动字幕'}); return; }
+            if (!tab) { sendResponse({error:'请先打开 WhatsApp 或 Telegram 网页，并在通话页面启动字幕'}); return; }
             chrome.tabs.sendMessage(tab.id, {type:'SHOW_CALL_CAPTIONS'}, response => {
                 const error = chrome.runtime.lastError;
-                sendResponse(error ? {error:'请刷新 WhatsApp 网页后重试'} : response);
+                sendResponse(error ? {error:'请刷新 WhatsApp / Telegram 网页后重试'} : response);
                 if (!error) chrome.tabs.update(tab.id, {active:true});
             });
         });
@@ -544,7 +548,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         return true;
     }
     if (type === 'TRANSCRIBE_AUDIO') {
-        if (!sender.url?.startsWith('https://web.whatsapp.com/') && !sender.url?.startsWith(chrome.runtime.getURL(''))) {
+        if (!isSupportedPageUrl(sender.url) && !sender.url?.startsWith(chrome.runtime.getURL(''))) {
             sendResponse({ success: false, error: '非法来源请求' });
             return false;
         }
@@ -591,7 +595,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         }
         swTranslationCache.clear();
         removeLocalStorage(['persistent_trans_cache']).then(() => {
-            chrome.tabs.query({ url: 'https://web.whatsapp.com/*' }, tabs => {
+            chrome.tabs.query({ url: SUPPORTED_TAB_URLS }, tabs => {
                 tabs.forEach(tab => chrome.tabs.sendMessage(tab.id, { type: 'CLEAR_CACHE' }).catch(() => {}));
             });
             sendResponse({ ok: true });

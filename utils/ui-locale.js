@@ -2,6 +2,7 @@
 const dictionary={
   "LingoWA 设置": "LingoWA Settings",
   "WhatsApp 实时翻译 · 语音助手": "WhatsApp Live Translation & Voice",
+  "WhatsApp · Telegram 实时翻译与语音助手": "WhatsApp & Telegram Live Translation & Voice",
   "翻译引擎与语言": "Translation & Languages",
   "语音消息转文字": "Voice Transcription",
   "显示与交互": "Appearance & UX",
